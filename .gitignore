@@ -1,0 +1,5 @@
+.asiql/
+docs/
+.claude/
+.cfse-lsp/
+.DS_Store

@@ -1,0 +1,27 @@
+version: "2.0.0"
+roots:
+  - "."
+patterns:
+  include:
+    - "concepts/**/*.md"
+    - "entry_points/**/*.md"
+    - "interactions/**/*.md"
+    - "flows/**/*.md"
+    - "scenarios/**/*.md"
+    - "explorations/**/*.md"
+    - "traces/**/*.md"
+    - "findings/**/*.md"
+    - "projections/**/*.md"
+    - "patches/**/*.md"
+    - "generators/**/*.yaml"
+    - "generators/**/*.yml"
+    - "invariants/**/*.yml"
+    - "invariants/**/*.yaml"
+  exclude:
+    - "**/.git/**"
+    - "**/.obsidian/**"
+    - "**/node_modules/**"
+worlds:
+  - name: "GitLab"
+    root: "."
+    systems: ["GL"]

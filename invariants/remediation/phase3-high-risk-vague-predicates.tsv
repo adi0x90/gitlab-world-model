@@ -1,0 +1,165 @@
+predicate_id	defined	line	used_in_P0	used_in_P1	vague_signal	definition_excerpt
+P-GL-2FA-SECRET-PENDING	yes	724	0	1	none	True if the 2FA secret setup state is pending for the user and context-specific operation.
+P-GL-ACCESS-LEVEL-VALID	no		0	1	missing_definition;	
+P-GL-ACCESSOR-IS-SELF	yes	6	4	1	none	True if accessor.id equals user.id
+P-GL-ACCESSOR-IS-TEAMMATE	yes	28	0	1	none	True if accessor and user share membership in at least one project
+P-GL-ADMIN-ACCESS-REQUIRED	yes	736	1	0	definition_vague_wording;	True if the acting user has a validated admin-level authorization for the sensitive context.
+P-GL-API-UI-SAME-AUTHZ	yes	39	1	2	definition_vague_wording;	True if the API and UI apply equivalent authorization and validation checks for operation, or the API is strictly more restrictive (never less restrictive).
+P-GL-API-VALIDATION-COMPLETE	yes	48	1	0	id_vague_token;definition_vague_wording;	True if the API layer performs all validations that the UI layer performs for the same operation, ensuring no validation bypass via direct API access.
+P-GL-ARCHIVE-ENTRY-WITHIN-BOUNDARY	yes	57	1	0	none	True if joining entry_path with extraction_root and canonicalizing the result produces a path that starts with extraction_root followed by a path separator.
+P-GL-ARCHIVE-SIZE-WITHIN-LIMIT	yes	68	0	1	none	True if the total uncompressed size of all entries in the archive is less than or equal to max_size.
+P-GL-ARTIFACT-ACCESS-AUTHORIZED	yes	748	0	1	id_vague_token;	True if artifact access is allowed for the acting user in the given context.
+P-GL-ASSIGNEES-ARE-PROJECT-MEMBERS	yes	692	1	0	none	True if every assignee in the proposed assignment set has active membership in the target project.
+P-GL-ATTRIBUTE-ENCODED	no		1	0	missing_definition;	
+P-GL-AUDIT-LOG-WRITTEN	yes	759	0	1	definition_vague_wording;	True if required audit logging is successfully persisted for the operation.
+P-GL-AUTH-CONTEXT-ACCURATE	no		1	0	missing_definition;	
+P-GL-BRANCH-NAME-VALID	yes	770	0	1	definition_vague_wording;	True if branch naming and naming-collision checks are valid for the operation.
+P-GL-BRANCH-PUSH-AUTHORIZED	no		0	2	id_vague_token;missing_definition;	
+P-GL-CACHE-NOT-STALE	no		0	1	missing_definition;	
+P-GL-CACHE-PRIVACY-AWARE	no		0	1	missing_definition;	
+P-GL-CAN-ACCESS-RESOURCE	yes	101	0	2	none	True if the user has at least read-level access to the resource, considering resource type, visibility settings, and user's role/membership.
+P-GL-CAN-READ-MR	yes	112	0	1	none	True if user has read_merge_request permission on the MR's project
+P-GL-CONTAINER-IMAGE-STORED	yes	781	1	0	definition_vague_wording;	True if container image storage happens only after authorization and integrity checks.
+P-GL-CONTENT-SANITIZED	no		3	1	missing_definition;	
+P-GL-CREDENTIAL-VERIFIED	yes	793	1	0	definition_vague_wording;	True if the provided credentials are validated before advancing the auth flow.
+P-GL-CSP-HEADER-PRESENT	no		0	1	missing_definition;	
+P-GL-CSP-NO-UNSAFE-INLINE	yes	123	0	2	id_vague_token;definition_vague_wording;	True if the Content-Security-Policy header's script-src directive does not contain the unsafe-inline keyword.
+P-GL-DEFAULT-BRANCH-PROTECTED	no		0	1	id_vague_token;missing_definition;	
+P-GL-DEFAULT-IS-RESTRICTIVE	no		0	1	missing_definition;	
+P-GL-DEVFILE-COMPONENTS-NONEMPTY	yes	601	1	0	none	True if processed devfile has at least one component.
+P-GL-DEVFILE-EXISTS-AT-REF-PATH	yes	547	1	0	none	True if repository.blob_at_branch(devfile_ref, devfile_path) resolves to a blob.
+P-GL-DEVFILE-FETCH-AUTH-CONTEXT-BOUND	yes	666	1	0	none	True if devfile content and any parent content are fetched with the same project-scoped authorization context as the workspace-creating user.
+P-GL-DEVFILE-FLATTEN-SUCCESS	yes	590	1	0	none	True if flatten operation produced processed_devfile without parser error.
+P-GL-DEVFILE-MOUNT-PATHS-CONFINED	yes	680	1	0	none	True if all mount paths derived from devfile resolve under workspace root and do not target host-level or cross-tenant paths.
+P-GL-DEVFILE-NO-RESERVED-PREFIX	yes	620	0	1	none	True if component names, endpoint names, command IDs, command component references, event names, and variable names do not begin with reserved_prefix.
+P-GL-DEVFILE-NO-UNSUPPORTED-SECTIONS	yes	610	2	0	none	True if processed devfile omits unsupported sections such as projects, starterProjects, unsupported events, and unsupported component types.
+P-GL-DEVFILE-PARENT-ABSENT	yes	572	2	0	none	True if devfile has no parent inheritance field.
+P-GL-DEVFILE-PARENT-SOURCE-ALLOWLISTED	yes	654	1	0	none	True if parent source type is approved and any registry URL is explicitly allowlisted for workspace create.
+P-GL-DEVFILE-PRECHECK-PASSED	yes	581	2	0	definition_vague_wording;	True if pre-flatten schema and parent checks both passed.
+P-GL-DEVFILE-SCHEMA-CONFORMS	yes	150	1	1	definition_vague_wording;	True if the devfile structure validates against the JSON schema for its declared schemaVersion, with no unknown fields.
+P-GL-DEVFILE-SCHEMA-EXACT	yes	561	0	1	definition_vague_wording;	True if devfile.schema_version equals required_schema_version.
+P-GL-EFFECTIVE-LEVEL-CHECKED	no		0	1	missing_definition;	
+P-GL-EMAIL-CONFIRMED	no		0	1	missing_definition;	
+P-GL-EMAIL-UNIQUE	yes	168	0	1	none	True if no other user account exists with the same email (after applying the system's canonicalization rules such as case-folding and normalization).
+P-GL-EMAIL-VERIFICATION-SENT	yes	804	0	1	none	True if the email verification step is issued for identity confirmation.
+P-GL-EMAIL-VISIBILITY-PUBLIC	yes	159	0	1	none	True if user.emailVisibility equals 'public'
+P-GL-EMAIL-VISIBLE-TO	no		0	3	missing_definition;	
+P-GL-FEED-ACCESS-CHECKED	yes	177	0	1	none	True if canAccess(viewer, field) was called before including field in feed output
+P-GL-FEED-AUTHOR-PRIVACY-RESPECTED	no		0	1	missing_definition;	
+P-GL-FEED-ENTRY-NO-PRIVATE-DATA	no		0	1	missing_definition;	
+P-GL-FEED-FIELD-DISCLOSURE-AUTHORIZED	yes	704	1	0	id_vague_token;definition_vague_wording;	True if each identity field included in feed output is authorized by the viewer-specific visibility policy.
+P-GL-FEED-PUBLIC	no		0	1	missing_definition;	
+P-GL-FEED-TOKEN-SCOPE-LIMITED	no		0	2	missing_definition;	
+P-GL-FEED-TOKEN-VALID	no		0	2	missing_definition;	
+P-GL-FIELD-MARKED-PII	yes	188	0	1	none	True if the field is annotated or registered as containing personally identifiable information in the schema or model metadata.
+P-GL-FILE-ACCESS-AUTHORIZED	no		0	1	id_vague_token;missing_definition;	
+P-GL-FILE-IN-PROJECT	no		0	1	missing_definition;	
+P-GL-FILE-IN-WORKSPACE	yes	349	1	0	none	True if file.workspace refers to the given workspace (for example, file.workspace.id equals workspace.id).
+P-GL-FILE-PATH-FORMAT-VALID	no		0	1	missing_definition;	
+P-GL-FORCE-PUSH-AUTHORIZED	no		0	1	id_vague_token;missing_definition;	
+P-GL-FORK-PERMITTED	no		0	1	missing_definition;	
+P-GL-GRANTER-HAS-AUTHORITY	no		1	0	missing_definition;	
+P-GL-HAS-ASSIGN-PERMISSION	yes	197	0	2	none	True if user has assign_merge_request permission on the project
+P-GL-HAS-MERGE-PERMISSION	no		0	1	missing_definition;	
+P-GL-HAS-OWNER	no		0	1	missing_definition;	
+P-GL-HTML-ENCODED	yes	208	4	1	none	True if string contains no unencoded HTML-significant characters
+P-GL-HTML-OUTPUT-CONTEXT-ENCODING-ENFORCED	yes	714	1	0	definition_vague_wording;	True if untrusted fields are context-appropriately encoded before HTML output generation.
+P-GL-IMPORT-SIZE-BOUNDED	no		0	1	missing_definition;	
+P-GL-IMPORT-STRUCTURE-VALID	no		0	1	missing_definition;	
+P-GL-INHERITED-LEVEL-BOUNDED	no		0	2	missing_definition;	
+P-GL-IS-ADMIN	no		2	0	missing_definition;	
+P-GL-IS-INSTANCE-ADMIN	no		1	0	missing_definition;	
+P-GL-IS-PROJECT-MEMBER	yes	217	2	6	none	True if user has any access level (guest, reporter, developer, maintainer, owner) to the project, either directly or through group membership.
+P-GL-IS-PROJECT-OWNER	no		0	1	missing_definition;	
+P-GL-MEMBERSHIP-DATA-CURRENT	no		0	1	missing_definition;	
+P-GL-MEMBERSHIP-EXPIRED	no		1	0	missing_definition;	
+P-GL-MEMBERSHIP-GRANTS-ACCESS	no		1	0	missing_definition;	
+P-GL-MEMBERSHIP-SCOPE-BOUNDED	no		1	0	missing_definition;	
+P-GL-MR-APPROVAL-THRESHOLD	yes	837	0	1	none	True if merge request approvals meet configured threshold policy.
+P-GL-MR-APPROVALS-SATISFIED	no		0	1	missing_definition;	
+P-GL-MR-APPROVE-AUTHZ	yes	848	0	1	definition_vague_wording;	True if merge request approval is attempted by an authorized actor.
+P-GL-MR-UPDATE-AUTHORIZED	no		0	1	id_vague_token;missing_definition;	
+P-GL-NAMESPACE-ISOLATED	yes	228	0	3	none	True if the process runs in a separate kernel namespace (PID, mount, network) from the host, preventing cross-namespace resource access.
+P-GL-NO-DOTDOT	yes	237	5	0	none	True if path does not contain the literal ".." sequence
+P-GL-NO-ENCODED-TRAVERSAL	yes	246	2	0	none	True if path does not contain URL-encoded traversal sequences like %2e%2e, %2E%2E, ..%2f, or ..%5c
+P-GL-NO-EVENT-HANDLERS	no		1	0	missing_definition;	
+P-GL-NO-HTML-CHARS	yes	255	1	0	none	True if string does not contain any of: < > & " '
+P-GL-NO-POST-ENCODE-MUTATION	no		0	1	missing_definition;	
+P-GL-NO-SCRIPT-ELEMENTS	no		1	0	missing_definition;	
+P-GL-NOT-SELF-ELEVATION	yes	17	1	0	none	True if actor.id does not equal membership.user.id (i.e., the actor is not attempting to change their own membership access level).
+P-GL-NOTIFICATION-NO-SENSITIVE-DATA	no		0	1	missing_definition;	
+P-GL-NOTIFICATION-PRIVACY-COMPLIANT	no		0	1	missing_definition;	
+P-GL-ORIGIN-ALLOWED	yes	264	0	1	none	True if the request's Origin header matches one of the configured allowed origins for cross-origin resource sharing.
+P-GL-OUTPUT-ENCODING-MATCHES-CONTEXT	no		1	1	missing_definition;	
+P-GL-PACKAGE-METADATA-VALID	yes	870	0	1	definition_vague_wording;	True if package metadata is validated before storage or publication.
+P-GL-PACKAGE-PUBLISHED	yes	881	0	1	definition_vague_wording;	True if publish workflow reaches authorized completion after validation.
+P-GL-PARSE-FAILSAFE	yes	273	0	1	id_vague_token;	True if parse failures/timeouts degrade gracefully (e.g., return raw content without syntax highlighting) without leaking sensitive errors or causing hangs.
+P-GL-PARSE-WITHIN-TIMEOUT	yes	291	0	5	none	True if the parse operation completes within parse_timeout_ms
+P-GL-PARSER-BACKTRACK-BOUNDED	no		0	1	missing_definition;	
+P-GL-PARSER-CODE-EXEC-DISABLED	no		1	0	missing_definition;	
+P-GL-PARSER-CPU-LIMITED	yes	302	0	2	none	True if the parser process has a configured CPU quota or cgroup limit that prevents it from consuming unbounded CPU time.
+P-GL-PARSER-DEPTH-BOUNDED	no		0	1	missing_definition;	
+P-GL-PARSER-INPUT-SIZE-BOUNDED	no		0	1	missing_definition;	
+P-GL-PARSER-MEM-LIMITED	yes	320	0	2	none	True if the parser process has a configured memory limit or cgroup constraint that prevents it from consuming unbounded memory.
+P-GL-PARSER-TIMEOUT-CONFIGURED	no		0	1	missing_definition;	
+P-GL-PASSWORD-RESET-TOKEN-ISSUED	yes	892	0	1	none	True if password reset tokens are generated with bounded scope and expiry.
+P-GL-PAT-SCOPE-BOUNDED	yes	903	0	1	none	True if PAT scope is constrained to the minimum necessary operations.
+P-GL-PATH-CANONICALIZED	yes	329	6	0	none	True if path equals its canonicalized form (resolved symlinks and relative references)
+P-GL-PATH-IN-WORKSPACE	yes	338	6	0	none	True if the canonicalized path starts with the workspace root followed by a path separator
+P-GL-PII-ACCESS-CHECKED	yes	360	0	1	none	True if an authorization check confirmed the accessor has permission to view the PII field before it was included in any response.
+P-GL-PII-NOT-IN-DEFAULT	yes	382	0	1	none	True if the PII field is excluded from the model's default serialization fields, requiring explicit opt-in to include it in API responses.
+P-GL-PIPELINE-CREATED	yes	914	0	1	definition_vague_wording;	True if pipeline creation follows validated configuration and authorization.
+P-GL-PRIVACY-CHECKED	no		1	0	missing_definition;	
+P-GL-PRIVACY-ENFORCEMENT-CONSISTENT	no		1	0	id_vague_token;missing_definition;	
+P-GL-PRIVACY-SETTING-DEFINED	no		0	1	missing_definition;	
+P-GL-PROJECT-AGENT-SAME-ROOT-NAMESPACE	yes	536	1	0	none	True if project.root_namespace equals agent.project.root_namespace.
+P-GL-PROJECT-VISIBLE-TO	no		3	2	missing_definition;	
+P-GL-RATE-LIMIT-NOT-EXCEEDED	no		0	1	missing_definition;	
+P-GL-REGEX-REDOS-SAFE	yes	393	0	1	id_vague_token;definition_vague_wording;	True if static analysis of the regex pattern determines it is safe from catastrophic backtracking (ReDoS), typically by verifying it is compatible with a linear-time engine like RE2.
+P-GL-REGEX-SAFE	yes	402	0	3	id_vague_token;definition_vague_wording;	True if regex_pattern is accepted by a safe regex engine (e.g., RE2) or passes static analysis rules that rule out catastrophic backtracking.
+P-GL-REGISTRY-RESPONSE-WELL-FORMED	yes	411	0	1	id_vague_token;definition_vague_wording;	True if the registry response has a valid content-type, well-formed body structure, and size within configured limits.
+P-GL-REGISTRY-URL-ALLOWLISTED	yes	420	2	0	none	True if registry_url matches an entry in the instance-level allowlist of approved devfile registries.
+P-GL-RENDER-CONTEXT-IDENTIFIED	no		0	1	missing_definition;	
+P-GL-REPO-ACCESS-AUTHORIZED	no		0	1	id_vague_token;missing_definition;	
+P-GL-REPO-PUSH-COMMITTED	yes	925	1	0	definition_vague_wording;	True if repository push writes reach persistence only after authorization and integrity checks.
+P-GL-REQUEST-AUTHENTICITY-PROOF-VALID	yes	132	3	0	definition_vague_wording;	True if the request includes a session-bound authenticity proof (for example, an authenticity token) that is validated before any state change is performed.
+P-GL-REQUEST-IS-STATE-CHANGING	yes	141	2	0	none	True if request.method is one of "POST", "PUT", "PATCH", or "DELETE".
+P-GL-REQUEST-SIZE-WITHIN-LIMIT	no		0	1	missing_definition;	
+P-GL-REQUESTER-IDENTIFIED	no		0	1	missing_definition;	
+P-GL-SANITIZED-VIA-ALLOWLIST	no		1	0	missing_definition;	
+P-GL-SESSION-NOT-ACTIVE	yes	937	0	1	none	True if prior session state satisfies the flow's inactivity expectations.
+P-GL-SESSION-TOKEN-SECURE	yes	948	1	0	definition_vague_wording;	True if session tokens are issued with secure and scoped protections.
+P-GL-SETTINGS-APPLIED	yes	959	0	1	definition_vague_wording;	True if settings updates are applied to target state after validation.
+P-GL-SETTINGS-VALIDATED	yes	970	0	1	id_vague_token;definition_vague_wording;	True if settings values are validated before persistence or activation.
+P-GL-SOURCE-VISIBLE-TO	no		0	2	missing_definition;	
+P-GL-SPAM-LOG-ACCESS-AUTHORIZED	yes	981	0	1	id_vague_token;definition_vague_wording;	True if spam log access is restricted to privileged authorized actors.
+P-GL-SSH-KEY-FORMAT-VALID	yes	992	0	1	none	True if SSH key material conforms to expected format and parsing rules.
+P-GL-SSH-KEY-STORED	yes	1003	0	1	definition_vague_wording;	True if SSH key storage occurs only after format verification and access checks.
+P-GL-TAG-DELETE-AUTHORIZED	no		0	1	id_vague_token;missing_definition;	
+P-GL-TAG-PROTECTED	no		0	1	id_vague_token;missing_definition;	
+P-GL-TAGGER-PRIVACY-RESPECTED	no		0	1	missing_definition;	
+P-GL-TLS-CERTIFICATE-VALID	yes	431	0	1	definition_vague_wording;	True if the TLS certificate presented by the remote server is valid, not expired, and chains to a trusted root CA.
+P-GL-URL-SCHEME-SAFE	no		1	1	id_vague_token;missing_definition;	
+P-GL-USER-2FA-ENABLED	yes	1015	0	1	definition_vague_wording;	True if the user is in the required two-factor-enabled state for the operation context.
+P-GL-USER-AUTHENTICATED	no		1	0	missing_definition;	
+P-GL-USER-BLOCKED	yes	1027	1	1	definition_vague_wording;	True if user blocking state is applied consistently and only by authorized actors.
+P-GL-USER-CAN-CREATE-WORKSPACE	yes	525	1	0	none	True if user has project-level create workspace permission.
+P-GL-USER-EMAIL-UNCONFIRMED	yes	1039	0	1	none	True if sensitive operations are blocked until email confirmation is resolved.
+P-GL-USER-HAS-FILE-PERMISSION	no		0	1	missing_definition;	
+P-GL-USER-IS-PROJECT-MEMBER	yes	458	0	2	none	True if user exists in project.members with any access level
+P-GL-USERNAME-UNIQUE	yes	478	0	1	none	True if no other user account exists with the same username (after applying the system's canonicalization rules such as case-folding and normalization).
+P-GL-USERNAME-VALID-CHARSET	yes	469	1	1	none	True if username matches the pattern ^[a-zA-Z0-9_.-]+$
+P-GL-VIEWER-SANDBOXED	no		0	1	missing_definition;	
+P-GL-WEBHOOK-CONFIGURED	yes	1051	0	1	definition_vague_wording;	True if webhook configuration is valid and ownership/authz constraints are enforced.
+P-GL-WEBHOOK-DELIVERED	yes	1063	0	1	definition_vague_wording;	True if webhook delivery succeeds only with valid endpoint, timeout, and retry protections.
+P-GL-WEBHOOK-PAYLOAD-SIGNED	yes	1075	0	1	definition_vague_wording;	True if webhook payload signatures are generated and verified correctly.
+P-GL-WEBHOOK-URL-SSRF-PROTECTED	yes	1086	1	0	id_vague_token;definition_vague_wording;	True if webhook URLs pass allowlist and egress-policy protections.
+P-GL-WORKER-RESOURCE-WITHIN-LIMITS	no		0	1	missing_definition;	
+P-GL-WORKER-TIMEOUT-SET	no		0	1	missing_definition;	
+P-GL-WORKSPACE-CHROOTED	yes	487	0	1	none	True if workspace code execution occurs inside an isolated filesystem namespace (e.g., chroot/mount namespace) such that host paths are not reachable.
+P-GL-WORKSPACE-ROOT-CONFINED	yes	632	1	0	none	True if workspace runtime and mounted paths remain confined to approved workspace root paths.
+P-GL-WORKSPACE-WRITE-MINIMAL	yes	496	0	1	none	True if the workspace process has write access only to workspace.root_path and no other host paths, reducing blast radius if other controls fail.
+P-GL-WORKSPACE-WRITE-PATH-MINIMAL-PROVISIONER	yes	644	0	1	definition_vague_wording;	True if provisioner writable paths are restricted to required workspace data locations only.
+P-GL-WRITE-ACCESS-MINIMAL	yes	505	0	1	none	True if the process has write access only to paths within the workspace root directory and no other host filesystem paths.
+P-GL-XML-ESCAPED	no		0	1	missing_definition;	
+P-GL-YAML-NO-CUSTOM-TAGS	yes	516	2	0	none	True if the YAML document contains no custom tags such as !binary, !include, !!python/object, or any other non-standard YAML tags that could cause parser differentials.

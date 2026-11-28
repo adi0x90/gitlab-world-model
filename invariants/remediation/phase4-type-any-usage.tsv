@@ -1,0 +1,47 @@
+predicate_id	line	any_param_count	used_in_P0	used_in_P1	definition_excerpt
+P-GL-2FA-SECRET-PENDING	724	1	0	0	True if the 2FA secret setup state is pending for the user and context-specific operation.
+P-GL-ADMIN-ACCESS-REQUIRED	736	1	1	0	True if the acting user has a validated admin-level authorization for the sensitive context.
+P-GL-API-UI-SAME-AUTHZ	39	1	1	2	True if the API and UI apply equivalent authorization and validation checks for operation, or the API is strictly more restrictive (never less restrictive).
+P-GL-API-VALIDATION-COMPLETE	48	1	1	0	True if the API layer performs all validations that the UI layer performs for the same operation, ensuring no validation bypass via direct API access.
+P-GL-ARTIFACT-ACCESS-AUTHORIZED	748	1	0	1	True if artifact access is allowed for the acting user in the given context.
+P-GL-AUDIT-LOG-WRITTEN	759	1	0	1	True if required audit logging is successfully persisted for the operation.
+P-GL-BRANCH-NAME-VALID	770	1	0	1	True if branch naming and naming-collision checks are valid for the operation.
+P-GL-CAN-ACCESS-RESOURCE	101	1	0	2	True if the user has at least read-level access to the resource, considering resource type, visibility settings, and user's role/membership.
+P-GL-CONTAINER-IMAGE-STORED	781	1	1	0	True if container image storage happens only after authorization and integrity checks.
+P-GL-CREDENTIAL-VERIFIED	793	1	1	0	True if the provided credentials are validated before advancing the auth flow.
+P-GL-EMAIL-VERIFICATION-SENT	804	1	0	1	True if the email verification step is issued for identity confirmation.
+P-GL-FIELD-MARKED-PII	188	1	0	1	True if the field is annotated or registered as containing personally identifiable information in the schema or model metadata.
+P-GL-ISSUE-CREATED	815	1	0	0	True if issue creation is persisted with required checks and metadata.
+P-GL-JOB-RUNNING	826	1	0	0	True if job scheduling and runtime checks are satisfied before execution.
+P-GL-MR-APPROVAL-THRESHOLD	837	1	0	1	True if merge request approvals meet configured threshold policy.
+P-GL-MR-APPROVE-AUTHZ	848	1	0	1	True if merge request approval is attempted by an authorized actor.
+P-GL-NAMESPACE-ISOLATED	228	1	0	3	True if the process runs in a separate kernel namespace (PID, mount, network) from the host, preventing cross-namespace resource access.
+P-GL-NOTE-CREATED	859	1	0	0	True if note/comment creation passes required policy and visibility checks.
+P-GL-PACKAGE-METADATA-VALID	870	1	0	1	True if package metadata is validated before storage or publication.
+P-GL-PACKAGE-PUBLISHED	881	1	0	1	True if publish workflow reaches authorized completion after validation.
+P-GL-PASSWORD-RESET-TOKEN-ISSUED	892	1	0	1	True if password reset tokens are generated with bounded scope and expiry.
+P-GL-PAT-SCOPE-BOUNDED	903	1	0	1	True if PAT scope is constrained to the minimum necessary operations.
+P-GL-PII-ACCESS-CHECKED	360	1	0	1	True if an authorization check confirmed the accessor has permission to view the PII field before it was included in any response.
+P-GL-PII-ACCESS-LOGGED	371	1	0	0	True if an audit log entry was created recording the accessor, the PII field accessed, and the timestamp of the access.
+P-GL-PII-NOT-IN-DEFAULT	382	2	0	1	True if the PII field is excluded from the model's default serialization fields, requiring explicit opt-in to include it in API responses.
+P-GL-PIPELINE-CREATED	914	1	0	1	True if pipeline creation follows validated configuration and authorization.
+P-GL-REGISTRY-RESPONSE-WELL-FORMED	411	1	0	1	True if the registry response has a valid content-type, well-formed body structure, and size within configured limits.
+P-GL-REGISTRY-URL-ALLOWLISTED	420	1	2	0	True if registry_url matches an entry in the instance-level allowlist of approved devfile registries.
+P-GL-REPO-PUSH-COMMITTED	925	1	1	0	True if repository push writes reach persistence only after authorization and integrity checks.
+P-GL-SESSION-NOT-ACTIVE	937	1	0	1	True if prior session state satisfies the flow's inactivity expectations.
+P-GL-SESSION-TOKEN-SECURE	948	1	1	0	True if session tokens are issued with secure and scoped protections.
+P-GL-SETTINGS-APPLIED	959	1	0	1	True if settings updates are applied to target state after validation.
+P-GL-SETTINGS-VALIDATED	970	1	0	1	True if settings values are validated before persistence or activation.
+P-GL-SPAM-LOG-ACCESS-AUTHORIZED	981	1	0	1	True if spam log access is restricted to privileged authorized actors.
+P-GL-SSH-KEY-FORMAT-VALID	992	1	0	1	True if SSH key material conforms to expected format and parsing rules.
+P-GL-SSH-KEY-STORED	1003	1	0	1	True if SSH key storage occurs only after format verification and access checks.
+P-GL-TLS-CERTIFICATE-VALID	431	1	0	1	True if the TLS certificate presented by the remote server is valid, not expired, and chains to a trusted root CA.
+P-GL-USER-2FA-ENABLED	1015	1	0	1	True if the user is in the required two-factor-enabled state for the operation context.
+P-GL-USER-BLOCKED	1027	1	1	1	True if user blocking state is applied consistently and only by authorized actors.
+P-GL-USER-EMAIL-UNCONFIRMED	1039	1	0	1	True if sensitive operations are blocked until email confirmation is resolved.
+P-GL-USER-EXISTS	449	1	0	0	True if a user record exists in the database matching the provided user identifier.
+P-GL-WEBHOOK-CONFIGURED	1051	1	0	1	True if webhook configuration is valid and ownership/authz constraints are enforced.
+P-GL-WEBHOOK-DELIVERED	1063	1	0	1	True if webhook delivery succeeds only with valid endpoint, timeout, and retry protections.
+P-GL-WEBHOOK-PAYLOAD-SIGNED	1075	1	0	1	True if webhook payload signatures are generated and verified correctly.
+P-GL-WEBHOOK-URL-SSRF-PROTECTED	1086	1	1	0	True if webhook URLs pass allowlist and egress-policy protections.
+P-GL-WRITE-ACCESS-MINIMAL	505	1	0	1	True if the process has write access only to paths within the workspace root directory and no other host filesystem paths.

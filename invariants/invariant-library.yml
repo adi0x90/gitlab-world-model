@@ -1,0 +1,4929 @@
+cfse:
+  version: "2.0.0"
+  system: "GL"
+
+predicates:
+  - id: P-GL-ACCESSOR-IS-SELF
+    name: Accessor Is The User Themselves
+    parameters:
+      - name: accessor
+        type: C-GL-USER
+      - name: user
+        type: C-GL-USER
+    returns: boolean
+    definition: >
+      True if accessor.id equals user.id
+
+  - id: P-GL-NOT-SELF-ELEVATION
+    name: Actor Is Not Modifying Their Own Membership Level
+    parameters:
+      - name: actor
+        type: C-GL-USER
+      - name: membership
+        type: C-GL-MEMBERSHIP
+    returns: boolean
+    definition: >
+      True if actor.id does not equal membership.user.id (i.e., the actor is not attempting to change their own membership access level).
+
+  - id: P-GL-ACCESSOR-IS-TEAMMATE
+    name: Accessor Is User's Teammate
+    parameters:
+      - name: accessor
+        type: C-GL-USER
+      - name: user
+        type: C-GL-USER
+    returns: boolean
+    definition: >
+      True if accessor and user share membership in at least one project
+
+  - id: P-GL-API-UI-SAME-AUTHZ
+    name: API Enforces Same Authorization As UI
+    parameters:
+      - name: operation
+        type: any
+    returns: boolean
+    definition: >
+      True if the API and UI apply equivalent authorization and validation checks for operation, or the API is strictly more restrictive (never less restrictive).
+
+  - id: P-GL-API-VALIDATION-COMPLETE
+    name: API Performs All Required Validations
+    parameters:
+      - name: operation
+        type: any
+    returns: boolean
+    definition: >
+      True if the API layer performs all validations that the UI layer performs for the same operation, ensuring no validation bypass via direct API access.
+
+  - id: P-GL-ARCHIVE-ENTRY-WITHIN-BOUNDARY
+    name: Archive Entry Path Resolves Within Extraction Root
+    parameters:
+      - name: entry_path
+        type: string
+      - name: extraction_root
+        type: string
+    returns: boolean
+    definition: >
+      True if joining entry_path with extraction_root and canonicalizing the result produces a path that starts with extraction_root followed by a path separator.
+
+  - id: P-GL-ARCHIVE-SIZE-WITHIN-LIMIT
+    name: Archive Total Size Within Configured Limit
+    parameters:
+      - name: archive
+        type: C-GL-ARCHIVE
+      - name: max_size
+        type: integer
+    returns: boolean
+    definition: >
+      True if the total uncompressed size of all entries in the archive is less than or equal to max_size.
+
+  - id: P-GL-BLOB-SIZE-ACCEPTABLE
+    name: Blob Size Within Limit
+    parameters:
+      - name: blob
+        type: C-GL-FILE
+      - name: max_render_size
+        type: integer
+    returns: boolean
+    definition: >
+      True if blob.size is less than or equal to max_render_size
+
+  - id: P-GL-CAN-ACCESS-MR
+    name: User Can Access Merge Request
+    parameters:
+      - name: user
+        type: C-GL-USER
+      - name: mr
+        type: C-GL-MERGE-REQUEST
+    returns: boolean
+    definition: >
+      True if user has read_merge_request permission on the merge request's project.
+
+  - id: P-GL-CAN-ACCESS-RESOURCE
+    name: Can Access Resource
+    parameters:
+      - name: user
+        type: C-GL-USER
+      - name: resource
+        type: any
+    returns: boolean
+    definition: >
+      True if the user has at least read-level access to the resource, considering resource type, visibility settings, and user's role/membership.
+
+  - id: P-GL-CAN-READ-MR
+    name: User Can Read Merge Request
+    parameters:
+      - name: user
+        type: C-GL-USER
+      - name: mr
+        type: C-GL-MERGE-REQUEST
+    returns: boolean
+    definition: >
+      True if user has read_merge_request permission on the MR's project
+
+  - id: P-GL-CSP-NO-UNSAFE-INLINE
+    name: CSP Does Not Allow Unsafe Inline Scripts
+    parameters:
+      - name: response
+        type: C-GL-REQUEST
+    returns: boolean
+    definition: >
+      True if the Content-Security-Policy header's script-src directive does not contain the unsafe-inline keyword.
+
+  - id: P-GL-REQUEST-AUTHENTICITY-PROOF-VALID
+    name: Request Contains Valid Authenticity Proof
+    parameters:
+      - name: request
+        type: C-GL-REQUEST
+    returns: boolean
+    definition: >
+      True if the request includes a session-bound authenticity proof (for example, an authenticity token) that is validated before any state change is performed.
+
+  - id: P-GL-REQUEST-IS-STATE-CHANGING
+    name: Request Is State-Changing
+    parameters:
+      - name: request
+        type: C-GL-REQUEST
+    returns: boolean
+    definition: >
+      True if request.method is one of "POST", "PUT", "PATCH", or "DELETE".
+
+  - id: P-GL-DEVFILE-SCHEMA-CONFORMS
+    name: Devfile Conforms to Declared Schema Version
+    parameters:
+      - name: devfile
+        type: C-GL-DEVFILE
+    returns: boolean
+    definition: >
+      True if the devfile structure validates against the JSON schema for its declared schemaVersion, with no unknown fields.
+
+  - id: P-GL-EMAIL-VISIBILITY-PUBLIC
+    name: User Email Visibility Is Public
+    parameters:
+      - name: user
+        type: C-GL-USER
+    returns: boolean
+    definition: >
+      True if user.emailVisibility equals 'public'
+
+  - id: P-GL-EMAIL-UNIQUE
+    name: Email Address Is Unique
+    parameters:
+      - name: email
+        type: string
+    returns: boolean
+    definition: >
+      True if no other user account exists with the same email (after applying the system's canonicalization rules such as case-folding and normalization).
+
+  - id: P-GL-FEED-ACCESS-CHECKED
+    name: Feed Field Access Was Authorization-Checked
+    parameters:
+      - name: viewer
+        type: C-GL-USER
+      - name: field
+        type: string
+    returns: boolean
+    definition: >
+      True if canAccess(viewer, field) was called before including field in feed output
+
+  - id: P-GL-FIELD-MARKED-PII
+    name: Field Is Annotated as PII
+    parameters:
+      - name: field
+        type: any
+    returns: boolean
+    definition: >
+      True if the field is annotated or registered as containing personally identifiable information in the schema or model metadata.
+
+  - id: P-GL-HAS-ASSIGN-PERMISSION
+    name: User Has Permission to Assign MRs
+    parameters:
+      - name: user
+        type: C-GL-USER
+      - name: project
+        type: C-GL-PROJECT
+    returns: boolean
+    definition: >
+      True if user has assign_merge_request permission on the project
+
+  - id: P-GL-HTML-ENCODED
+    name: String Is HTML-Encoded
+    parameters:
+      - name: str
+        type: string
+    returns: boolean
+    definition: >
+      True if string contains no unencoded HTML-significant characters
+
+  - id: P-GL-IS-PROJECT-MEMBER
+    name: Is Project Member
+    parameters:
+      - name: user
+        type: C-GL-USER
+      - name: project
+        type: C-GL-PROJECT
+    returns: boolean
+    definition: >
+      True if user has any access level (guest, reporter, developer, maintainer, owner) to the project, either directly or through group membership.
+
+  - id: P-GL-NAMESPACE-ISOLATED
+    name: Process Runs in Isolated Namespace
+    parameters:
+      - name: process
+        type: any
+    returns: boolean
+    definition: >
+      True if the process runs in a separate kernel namespace (PID, mount, network) from the host, preventing cross-namespace resource access.
+
+  - id: P-GL-NO-DOTDOT
+    name: Path Does Not Contain Literal Dot-Dot
+    parameters:
+      - name: path
+        type: string
+    returns: boolean
+    definition: >
+      True if path does not contain the literal ".." sequence
+
+  - id: P-GL-NO-ENCODED-TRAVERSAL
+    name: Path Does Not Contain URL-Encoded Traversal
+    parameters:
+      - name: path
+        type: string
+    returns: boolean
+    definition: >
+      True if path does not contain URL-encoded traversal sequences like %2e%2e, %2E%2E, ..%2f, or ..%5c
+
+  - id: P-GL-NO-HTML-CHARS
+    name: String Contains No HTML-Significant Characters
+    parameters:
+      - name: str
+        type: string
+    returns: boolean
+    definition: >
+      True if string does not contain any of: < > & " '
+
+  - id: P-GL-ORIGIN-ALLOWED
+    name: Request Origin Is Allowed
+    parameters:
+      - name: request
+        type: C-GL-REQUEST
+    returns: boolean
+    definition: >
+      True if the request's Origin header matches one of the configured allowed origins for cross-origin resource sharing.
+
+  - id: P-GL-PARSE-FAILSAFE
+    name: Parsing Fails Safely (Fallback to Raw)
+    parameters:
+      - name: file
+        type: C-GL-FILE
+    returns: boolean
+    definition: >
+      True if parse failures/timeouts degrade gracefully (e.g., return raw content without syntax highlighting) without leaking sensitive errors or causing hangs.
+
+  - id: P-GL-PARSE-TIMEOUT-GRACEFUL
+    name: Parse Timeout Handled Gracefully
+    parameters:
+      - name: file
+        type: C-GL-FILE
+    returns: boolean
+    definition: >
+      True if a parsing timeout results in graceful degradation to raw content display without crashing, leaking errors, or causing indefinite hangs.
+
+  - id: P-GL-PARSE-WITHIN-TIMEOUT
+    name: Parse Operation Completed Within Timeout
+    parameters:
+      - name: parse_op
+        type: C-GL-PARSER
+      - name: parse_timeout_ms
+        type: integer
+    returns: boolean
+    definition: >
+      True if the parse operation completes within parse_timeout_ms
+
+  - id: P-GL-PARSER-CPU-LIMITED
+    name: Parser Process Has CPU Limit
+    parameters:
+      - name: parser
+        type: C-GL-PARSER
+    returns: boolean
+    definition: >
+      True if the parser process has a configured CPU quota or cgroup limit that prevents it from consuming unbounded CPU time.
+
+  - id: P-GL-PARSER-ISOLATED
+    name: Parser Runs Isolated With Resource Limits
+    parameters:
+      - name: parser
+        type: C-GL-PARSER
+    returns: boolean
+    definition: >
+      True if parser executes in an isolated worker/sandbox with enforced CPU and memory limits, and cannot access host filesystem/network beyond its declared scope.
+
+  - id: P-GL-PARSER-MEM-LIMITED
+    name: Parser Process Has Memory Limit
+    parameters:
+      - name: parser
+        type: C-GL-PARSER
+    returns: boolean
+    definition: >
+      True if the parser process has a configured memory limit or cgroup constraint that prevents it from consuming unbounded memory.
+
+  - id: P-GL-PATH-CANONICALIZED
+    name: Path Has Been Canonicalized
+    parameters:
+      - name: path
+        type: string
+    returns: boolean
+    definition: >
+      True if path equals its canonicalized form (resolved symlinks and relative references)
+
+  - id: P-GL-PATH-IN-WORKSPACE
+    name: Path Is Within Workspace Boundary
+    parameters:
+      - name: path
+        type: string
+      - name: workspace_root
+        type: string
+    returns: boolean
+    definition: >
+      True if the canonicalized path starts with the workspace root followed by a path separator
+
+  - id: P-GL-FILE-IN-WORKSPACE
+    name: File Belongs To Workspace
+    parameters:
+      - name: file
+        type: C-GL-FILE
+      - name: workspace
+        type: C-GL-WORKSPACE
+    returns: boolean
+    definition: >
+      True if file.workspace refers to the given workspace (for example, file.workspace.id equals workspace.id).
+
+  - id: P-GL-PII-ACCESS-CHECKED
+    name: PII Field Access Was Authorization-Checked
+    parameters:
+      - name: accessor
+        type: C-GL-USER
+      - name: field
+        type: any
+    returns: boolean
+    definition: >
+      True if an authorization check confirmed the accessor has permission to view the PII field before it was included in any response.
+
+  - id: P-GL-PII-ACCESS-LOGGED
+    name: PII Field Access Was Logged
+    parameters:
+      - name: accessor
+        type: C-GL-USER
+      - name: field
+        type: any
+    returns: boolean
+    definition: >
+      True if an audit log entry was created recording the accessor, the PII field accessed, and the timestamp of the access.
+
+  - id: P-GL-PII-NOT-IN-DEFAULT
+    name: PII Field Not In Default Serialization Set
+    parameters:
+      - name: field
+        type: any
+      - name: model
+        type: any
+    returns: boolean
+    definition: >
+      True if the PII field is excluded from the model's default serialization fields, requiring explicit opt-in to include it in API responses.
+
+  - id: P-GL-REGEX-REDOS-SAFE
+    name: Regex Pattern Safe from ReDoS
+    parameters:
+      - name: regex_pattern
+        type: string
+    returns: boolean
+    definition: >
+      True if static analysis of the regex pattern determines it is safe from catastrophic backtracking (ReDoS), typically by verifying it is compatible with a linear-time engine like RE2.
+
+  - id: P-GL-REGEX-SAFE
+    name: Regex Pattern Is Safe (No Catastrophic Backtracking)
+    parameters:
+      - name: regex_pattern
+        type: string
+    returns: boolean
+    definition: >
+      True if regex_pattern is accepted by a safe regex engine (e.g., RE2) or passes static analysis rules that rule out catastrophic backtracking.
+
+  - id: P-GL-REGISTRY-RESPONSE-WELL-FORMED
+    name: Registry Response Has Valid Structure
+    parameters:
+      - name: response
+        type: any
+    returns: boolean
+    definition: >
+      True if the registry response has a valid content-type, well-formed body structure, and size within configured limits.
+
+  - id: P-GL-REGISTRY-URL-ALLOWLISTED
+    name: Registry URL On Instance Allowlist
+    parameters:
+      - name: registry_url
+        type: string
+      - name: allowlist
+        type: any
+    returns: boolean
+    definition: >
+      True if registry_url matches an entry in the instance-level allowlist of approved devfile registries.
+
+  - id: P-GL-TLS-CERTIFICATE-VALID
+    name: TLS Certificate Verified for Connection
+    parameters:
+      - name: connection
+        type: any
+    returns: boolean
+    definition: >
+      True if the TLS certificate presented by the remote server is valid, not expired, and chains to a trusted root CA.
+
+  - id: P-GL-USER-ACTIVE
+    name: User Account Is Active
+    parameters:
+      - name: user
+        type: C-GL-USER
+    returns: boolean
+    definition: >
+      True if the user account is in the active state, not blocked, banned, deactivated, or pending approval.
+
+  - id: P-GL-USER-EXISTS
+    name: User Record Exists
+    parameters:
+      - name: user_id
+        type: any
+    returns: boolean
+    definition: >
+      True if a user record exists in the database matching the provided user identifier.
+
+  - id: P-GL-USER-IS-PROJECT-MEMBER
+    name: User Is Member of Project
+    parameters:
+      - name: user
+        type: C-GL-USER
+      - name: project
+        type: C-GL-PROJECT
+    returns: boolean
+    definition: >
+      True if user exists in project.members with any access level
+
+  - id: P-GL-USERNAME-VALID-CHARSET
+    name: Username Contains Only Allowed Characters
+    parameters:
+      - name: username
+        type: string
+    returns: boolean
+    definition: >
+      True if username matches the pattern ^[a-zA-Z0-9_.-]+$
+
+  - id: P-GL-USERNAME-UNIQUE
+    name: Username Is Unique
+    parameters:
+      - name: username
+        type: string
+    returns: boolean
+    definition: >
+      True if no other user account exists with the same username (after applying the system's canonicalization rules such as case-folding and normalization).
+
+  - id: P-GL-WORKSPACE-CHROOTED
+    name: Workspace Executes In Isolated Filesystem Namespace
+    parameters:
+      - name: workspace
+        type: C-GL-WORKSPACE
+    returns: boolean
+    definition: >
+      True if workspace code execution occurs inside an isolated filesystem namespace (e.g., chroot/mount namespace) such that host paths are not reachable.
+
+  - id: P-GL-WORKSPACE-WRITE-MINIMAL
+    name: Workspace Has Minimal Write Access
+    parameters:
+      - name: workspace
+        type: C-GL-WORKSPACE
+    returns: boolean
+    definition: >
+      True if the workspace process has write access only to workspace.root_path and no other host paths, reducing blast radius if other controls fail.
+
+  - id: P-GL-WRITE-ACCESS-MINIMAL
+    name: Process Has Minimal Write Permissions
+    parameters:
+      - name: process
+        type: any
+      - name: workspace_root
+        type: string
+    returns: boolean
+    definition: >
+      True if the process has write access only to paths within the workspace root directory and no other host filesystem paths.
+
+  - id: P-GL-YAML-NO-CUSTOM-TAGS
+    name: YAML Document Contains No Custom Tags
+    parameters:
+      - name: yaml_document
+        type: string
+    returns: boolean
+    definition: >
+      True if the YAML document contains no custom tags such as !binary, !include, !!python/object, or any other non-standard YAML tags that could cause parser differentials.
+
+  - id: P-GL-USER-CAN-CREATE-WORKSPACE
+    name: User Can Create Workspace
+    parameters:
+      - name: user
+        type: C-GL-USER
+      - name: project
+        type: C-GL-PROJECT
+    returns: boolean
+    definition: >
+      True if user has project-level create workspace permission.
+
+  - id: P-GL-PROJECT-AGENT-SAME-ROOT-NAMESPACE
+    name: Project And Agent Share Root Namespace
+    parameters:
+      - name: project
+        type: C-GL-PROJECT
+      - name: agent
+        type: C-GL-AGENT
+    returns: boolean
+    definition: >
+      True if project.root_namespace equals agent.project.root_namespace.
+
+  - id: P-GL-DEVFILE-EXISTS-AT-REF-PATH
+    name: Devfile Exists At Repo Ref Path
+    parameters:
+      - name: project
+        type: C-GL-PROJECT
+      - name: devfile_ref
+        type: string
+      - name: devfile_path
+        type: string
+    returns: boolean
+    definition: >
+      True if repository.blob_at_branch(devfile_ref, devfile_path) resolves
+      to a blob.
+
+  - id: P-GL-DEVFILE-SCHEMA-EXACT
+    name: Devfile Schema Version Exact Match
+    parameters:
+      - name: devfile
+        type: C-GL-DEVFILE
+      - name: required_schema_version
+        type: string
+    returns: boolean
+    definition: >
+      True if devfile.schema_version equals required_schema_version.
+
+  - id: P-GL-DEVFILE-PARENT-ABSENT
+    name: Devfile Parent Field Absent
+    parameters:
+      - name: devfile
+        type: C-GL-DEVFILE
+    returns: boolean
+    definition: >
+      True if devfile has no parent inheritance field.
+
+  - id: P-GL-DEVFILE-PRECHECK-PASSED
+    name: Devfile Precheck Passed
+    parameters:
+      - name: devfile
+        type: C-GL-DEVFILE
+    returns: boolean
+    definition: >
+      True if pre-flatten schema and parent checks both passed.
+
+  - id: P-GL-DEVFILE-FLATTEN-SUCCESS
+    name: Devfile Flatten Succeeded
+    parameters:
+      - name: devfile
+        type: C-GL-DEVFILE
+      - name: processor
+        type: C-GL-DEVFILE-PROCESSOR
+    returns: boolean
+    definition: >
+      True if flatten operation produced processed_devfile without parser error.
+
+  - id: P-GL-DEVFILE-COMPONENTS-NONEMPTY
+    name: Processed Devfile Has Components
+    parameters:
+      - name: processed_devfile
+        type: C-GL-DEVFILE
+    returns: boolean
+    definition: >
+      True if processed devfile has at least one component.
+
+  - id: P-GL-DEVFILE-NO-UNSUPPORTED-SECTIONS
+    name: Processed Devfile Has No Unsupported Sections
+    parameters:
+      - name: processed_devfile
+        type: C-GL-DEVFILE
+    returns: boolean
+    definition: >
+      True if processed devfile omits unsupported sections such as projects,
+      starterProjects, unsupported events, and unsupported component types.
+
+  - id: P-GL-DEVFILE-NO-RESERVED-PREFIX
+    name: Processed Devfile Has No Reserved Prefix
+    parameters:
+      - name: processed_devfile
+        type: C-GL-DEVFILE
+      - name: reserved_prefix
+        type: string
+    returns: boolean
+    definition: >
+      True if component names, endpoint names, command IDs, command component
+      references, event names, and variable names do not begin with reserved_prefix.
+
+  - id: P-GL-WORKSPACE-ROOT-CONFINED
+    name: Workspace Root Confinement Enforced
+    parameters:
+      - name: workspace
+        type: C-GL-WORKSPACE
+      - name: provisioner
+        type: C-GL-WORKSPACE-PROVISIONER
+    returns: boolean
+    definition: >
+      True if workspace runtime and mounted paths remain confined to approved
+      workspace root paths.
+
+  - id: P-GL-WORKSPACE-WRITE-PATH-MINIMAL-PROVISIONER
+    name: Workspace Write Paths Are Minimal (Provisioner)
+    parameters:
+      - name: provisioner
+        type: C-GL-WORKSPACE-PROVISIONER
+    returns: boolean
+    definition: >
+      True if provisioner writable paths are restricted to required workspace
+      data locations only.
+
+  - id: P-GL-DEVFILE-PARENT-SOURCE-ALLOWLISTED
+    name: Devfile Parent Source Is Allowlisted
+    parameters:
+      - name: parent
+        type: C-GL-DEVFILE-PARENT
+      - name: registry
+        type: C-GL-DEVFILE-REGISTRY
+    returns: boolean
+    definition: >
+      True if parent source type is approved and any registry URL is explicitly
+      allowlisted for workspace create.
+
+  - id: P-GL-DEVFILE-FETCH-AUTH-CONTEXT-BOUND
+    name: Devfile Fetch Bound To Caller Auth Context
+    parameters:
+      - name: user
+        type: C-GL-USER
+      - name: project
+        type: C-GL-PROJECT
+      - name: devfile
+        type: C-GL-DEVFILE
+    returns: boolean
+    definition: >
+      True if devfile content and any parent content are fetched with the same
+      project-scoped authorization context as the workspace-creating user.
+
+  - id: P-GL-DEVFILE-MOUNT-PATHS-CONFINED
+    name: Devfile Mount Paths Confined To Workspace
+    parameters:
+      - name: devfile
+        type: C-GL-DEVFILE
+      - name: workspace
+        type: C-GL-WORKSPACE
+    returns: boolean
+    definition: >
+      True if all mount paths derived from devfile resolve under workspace root
+      and do not target host-level or cross-tenant paths.
+
+  - id: P-GL-ASSIGNEES-ARE-PROJECT-MEMBERS
+    name: Assignees Are Project Members
+    parameters:
+      - name: merge_request
+        type: C-GL-MERGE-REQUEST
+      - name: project
+        type: C-GL-PROJECT
+    returns: boolean
+    definition: >
+      True if every assignee in the proposed assignment set has active
+      membership in the target project.
+
+  - id: P-GL-FEED-FIELD-DISCLOSURE-AUTHORIZED
+    name: Feed Field Disclosure Is Authorized
+    parameters:
+      - name: tags_feed
+        type: C-GL-TAGS-FEED
+    returns: boolean
+    definition: >
+      True if each identity field included in feed output is authorized by the
+      viewer-specific visibility policy.
+
+  - id: P-GL-HTML-OUTPUT-CONTEXT-ENCODING-ENFORCED
+    name: HTML Output Context Encoding Enforced
+    parameters:
+      - name: spam_log_entry
+        type: C-GL-SPAM-LOG-ENTRY
+    returns: boolean
+    definition: >
+      True if untrusted fields are context-appropriately encoded before HTML
+      output generation.
+
+  - id: P-GL-2FA-SECRET-PENDING
+    name: 2FA Secret Pending
+    parameters:
+      - name: user
+        type: C-GL-USER
+      - name: context
+        type: any
+    returns: boolean
+    definition: >
+      True if the 2FA secret setup state is pending for the user and
+      context-specific operation.
+
+  - id: P-GL-ADMIN-ACCESS-REQUIRED
+    name: Admin Access Required
+    parameters:
+      - name: user
+        type: C-GL-USER
+      - name: context
+        type: any
+    returns: boolean
+    definition: >
+      True if the acting user has a validated admin-level authorization for the
+      sensitive context.
+
+  - id: P-GL-ARTIFACT-ACCESS-AUTHORIZED
+    name: Artifact Access Is Authorized
+    parameters:
+      - name: user
+        type: C-GL-USER
+      - name: context
+        type: any
+    returns: boolean
+    definition: >
+      True if artifact access is allowed for the acting user in the given context.
+
+  - id: P-GL-AUDIT-LOG-WRITTEN
+    name: Audit Log Written
+    parameters:
+      - name: user
+        type: C-GL-USER
+      - name: context
+        type: any
+    returns: boolean
+    definition: >
+      True if required audit logging is successfully persisted for the operation.
+
+  - id: P-GL-BRANCH-NAME-VALID
+    name: Branch Name Is Valid
+    parameters:
+      - name: user
+        type: C-GL-USER
+      - name: context
+        type: any
+    returns: boolean
+    definition: >
+      True if branch naming and naming-collision checks are valid for the operation.
+
+  - id: P-GL-CONTAINER-IMAGE-STORED
+    name: Container Image Stored
+    parameters:
+      - name: user
+        type: C-GL-USER
+      - name: context
+        type: any
+    returns: boolean
+    definition: >
+      True if container image storage happens only after authorization and integrity
+      checks.
+
+  - id: P-GL-CREDENTIAL-VERIFIED
+    name: Credential Is Verified
+    parameters:
+      - name: user
+        type: C-GL-USER
+      - name: context
+        type: any
+    returns: boolean
+    definition: >
+      True if the provided credentials are validated before advancing the auth flow.
+
+  - id: P-GL-EMAIL-VERIFICATION-SENT
+    name: Email Verification Sent
+    parameters:
+      - name: user
+        type: C-GL-USER
+      - name: context
+        type: any
+    returns: boolean
+    definition: >
+      True if the email verification step is issued for identity confirmation.
+
+  - id: P-GL-ISSUE-CREATED
+    name: Issue Is Created
+    parameters:
+      - name: user
+        type: C-GL-USER
+      - name: context
+        type: any
+    returns: boolean
+    definition: >
+      True if issue creation is persisted with required checks and metadata.
+
+  - id: P-GL-JOB-RUNNING
+    name: Job Is Running
+    parameters:
+      - name: user
+        type: C-GL-USER
+      - name: context
+        type: any
+    returns: boolean
+    definition: >
+      True if job scheduling and runtime checks are satisfied before execution.
+
+  - id: P-GL-MR-APPROVAL-THRESHOLD
+    name: MR Approval Threshold Satisfied
+    parameters:
+      - name: user
+        type: C-GL-USER
+      - name: context
+        type: any
+    returns: boolean
+    definition: >
+      True if merge request approvals meet configured threshold policy.
+
+  - id: P-GL-MR-APPROVE-AUTHZ
+    name: MR Approval Requires Authorization
+    parameters:
+      - name: user
+        type: C-GL-USER
+      - name: context
+        type: any
+    returns: boolean
+    definition: >
+      True if merge request approval is attempted by an authorized actor.
+
+  - id: P-GL-NOTE-CREATED
+    name: Note Is Created
+    parameters:
+      - name: user
+        type: C-GL-USER
+      - name: context
+        type: any
+    returns: boolean
+    definition: >
+      True if note/comment creation passes required policy and visibility checks.
+
+  - id: P-GL-PACKAGE-METADATA-VALID
+    name: Package Metadata Is Valid
+    parameters:
+      - name: user
+        type: C-GL-USER
+      - name: context
+        type: any
+    returns: boolean
+    definition: >
+      True if package metadata is validated before storage or publication.
+
+  - id: P-GL-PACKAGE-PUBLISHED
+    name: Package Is Published
+    parameters:
+      - name: user
+        type: C-GL-USER
+      - name: context
+        type: any
+    returns: boolean
+    definition: >
+      True if publish workflow reaches authorized completion after validation.
+
+  - id: P-GL-PASSWORD-RESET-TOKEN-ISSUED
+    name: Password Reset Token Issued
+    parameters:
+      - name: user
+        type: C-GL-USER
+      - name: context
+        type: any
+    returns: boolean
+    definition: >
+      True if password reset tokens are generated with bounded scope and expiry.
+
+  - id: P-GL-PAT-SCOPE-BOUNDED
+    name: PAT Scope Is Bounded
+    parameters:
+      - name: user
+        type: C-GL-USER
+      - name: context
+        type: any
+    returns: boolean
+    definition: >
+      True if PAT scope is constrained to the minimum necessary operations.
+
+  - id: P-GL-PIPELINE-CREATED
+    name: Pipeline Is Created
+    parameters:
+      - name: user
+        type: C-GL-USER
+      - name: context
+        type: any
+    returns: boolean
+    definition: >
+      True if pipeline creation follows validated configuration and authorization.
+
+  - id: P-GL-REPO-PUSH-COMMITTED
+    name: Repository Push Is Committed
+    parameters:
+      - name: user
+        type: C-GL-USER
+      - name: context
+        type: any
+    returns: boolean
+    definition: >
+      True if repository push writes reach persistence only after authorization and
+      integrity checks.
+
+  - id: P-GL-SESSION-NOT-ACTIVE
+    name: Existing Session Is Not Active
+    parameters:
+      - name: user
+        type: C-GL-USER
+      - name: context
+        type: any
+    returns: boolean
+    definition: >
+      True if prior session state satisfies the flow's inactivity expectations.
+
+  - id: P-GL-SESSION-TOKEN-SECURE
+    name: Session Token Is Secure
+    parameters:
+      - name: user
+        type: C-GL-USER
+      - name: context
+        type: any
+    returns: boolean
+    definition: >
+      True if session tokens are issued with secure and scoped protections.
+
+  - id: P-GL-SETTINGS-APPLIED
+    name: Settings Are Applied
+    parameters:
+      - name: user
+        type: C-GL-USER
+      - name: context
+        type: any
+    returns: boolean
+    definition: >
+      True if settings updates are applied to target state after validation.
+
+  - id: P-GL-SETTINGS-VALIDATED
+    name: Settings Are Validated
+    parameters:
+      - name: user
+        type: C-GL-USER
+      - name: context
+        type: any
+    returns: boolean
+    definition: >
+      True if settings values are validated before persistence or activation.
+
+  - id: P-GL-SPAM-LOG-ACCESS-AUTHORIZED
+    name: Spam Log Access Authorized
+    parameters:
+      - name: user
+        type: C-GL-USER
+      - name: context
+        type: any
+    returns: boolean
+    definition: >
+      True if spam log access is restricted to privileged authorized actors.
+
+  - id: P-GL-SSH-KEY-FORMAT-VALID
+    name: SSH Key Format Is Valid
+    parameters:
+      - name: user
+        type: C-GL-USER
+      - name: context
+        type: any
+    returns: boolean
+    definition: >
+      True if SSH key material conforms to expected format and parsing rules.
+
+  - id: P-GL-SSH-KEY-STORED
+    name: SSH Key Is Stored Securely
+    parameters:
+      - name: user
+        type: C-GL-USER
+      - name: context
+        type: any
+    returns: boolean
+    definition: >
+      True if SSH key storage occurs only after format verification and access
+      checks.
+
+  - id: P-GL-USER-2FA-ENABLED
+    name: User Has 2FA Enabled
+    parameters:
+      - name: user
+        type: C-GL-USER
+      - name: context
+        type: any
+    returns: boolean
+    definition: >
+      True if the user is in the required two-factor-enabled state for the
+      operation context.
+
+  - id: P-GL-USER-BLOCKED
+    name: User Is Blocked
+    parameters:
+      - name: user
+        type: C-GL-USER
+      - name: context
+        type: any
+    returns: boolean
+    definition: >
+      True if user blocking state is applied consistently and only by authorized
+      actors.
+
+  - id: P-GL-USER-EMAIL-UNCONFIRMED
+    name: User Email Is Unconfirmed
+    parameters:
+      - name: user
+        type: C-GL-USER
+      - name: context
+        type: any
+    returns: boolean
+    definition: >
+      True if sensitive operations are blocked until email confirmation is
+      resolved.
+
+  - id: P-GL-WEBHOOK-CONFIGURED
+    name: Webhook Is Configured
+    parameters:
+      - name: user
+        type: C-GL-USER
+      - name: context
+        type: any
+    returns: boolean
+    definition: >
+      True if webhook configuration is valid and ownership/authz constraints are
+      enforced.
+
+  - id: P-GL-WEBHOOK-DELIVERED
+    name: Webhook Is Delivered
+    parameters:
+      - name: user
+        type: C-GL-USER
+      - name: context
+        type: any
+    returns: boolean
+    definition: >
+      True if webhook delivery succeeds only with valid endpoint, timeout, and
+      retry protections.
+
+  - id: P-GL-WEBHOOK-PAYLOAD-SIGNED
+    name: Webhook Payload Is Signed
+    parameters:
+      - name: user
+        type: C-GL-USER
+      - name: context
+        type: any
+    returns: boolean
+    definition: >
+      True if webhook payload signatures are generated and verified correctly.
+
+  - id: P-GL-WEBHOOK-URL-SSRF-PROTECTED
+    name: Webhook URL Is SSRF Protected
+    parameters:
+      - name: user
+        type: C-GL-USER
+      - name: context
+        type: any
+    returns: boolean
+    definition: >
+      True if webhook URLs pass allowlist and egress-policy protections.
+
+  - id: P-GL-ACCESS-LEVEL-VALID
+    name: Access Level Is Valid
+    parameters:
+      - name: access_level
+        type: any
+    returns: boolean
+    definition: >
+      True if access_level is one of the known valid GitLab access levels and does not exceed the maximum configured for the actor.
+
+  - id: P-GL-ATTRIBUTE-ENCODED
+    name: HTML Attribute Is Encoded
+    parameters:
+      - name: value
+        type: string
+    returns: boolean
+    definition: >
+      True if the user-provided attribute value is encoded so HTML parsing and attribute parsing cannot change semantics.
+
+  - id: P-GL-AUTH-CONTEXT-ACCURATE
+    name: Request Auth Context Is Accurate
+    parameters:
+      - name: request
+        type: C-GL-REQUEST
+    returns: boolean
+    definition: >
+      True if the request's effective authentication context is resolved before authorization-sensitive processing.
+
+  - id: P-GL-AVATAR-URL-TRUSTED
+    name: Avatar URL Is Trusted
+    parameters:
+      - name: avatar_url
+        type: string
+    returns: boolean
+    definition: >
+      True if avatar_url is not blocked by allowlist and uses a transport and host policy approved for profile rendering.
+
+  - id: P-GL-BRANCH-PUSH-AUTHORIZED
+    name: Branch Push Is Authorized
+    parameters:
+      - name: actor
+        type: C-GL-USER
+      - name: branch
+        type: C-GL-BRANCH
+    returns: boolean
+    definition: >
+      True if the actor is allowed to push to the given branch in the owning repository according to current branch protection and role policy.
+
+  - id: P-GL-CACHE-NOT-STALE
+    name: Cache Is Not Stale
+    parameters:
+      - name: cache_entry
+        type: any
+    returns: boolean
+    definition: >
+      True if cache entry metadata indicates the value is within allowed TTL and not older than configured staleness bounds.
+
+  - id: P-GL-CACHE-PRIVACY-AWARE
+    name: Cache Is Privacy Aware
+    parameters:
+      - name: cache_entry
+        type: any
+    returns: boolean
+    definition: >
+      True if caching behavior preserves privacy scope metadata and avoids cross-user or cross-context cache leakage.
+
+  - id: P-GL-CONTENT-SANITIZED
+    name: Content Is Sanitized
+    parameters:
+      - name: content
+        type: any
+    returns: boolean
+    definition: >
+      True if user-controlled content has passed output sanitization rules for the consuming render path.
+
+  - id: P-GL-CONTENT-TYPE-MATCHES-BODY
+    name: Content Type Matches Body
+    parameters:
+      - name: request
+        type: C-GL-REQUEST
+    returns: boolean
+    definition: >
+      True if declared content type is consistent with body structure and parser expectations for this request.
+
+  - id: P-GL-CONTENT-TYPE-SUPPORTED
+    name: Content Type Is Supported
+    parameters:
+      - name: request
+        type: C-GL-REQUEST
+    returns: boolean
+    definition: >
+      True if request content type is in the supported MIME type allowlist for the operation.
+
+  - id: P-GL-CSP-HEADER-PRESENT
+    name: CSP Header Is Present
+    parameters:
+      - name: response
+        type: any
+    returns: boolean
+    definition: >
+      True if a Content-Security-Policy response header is present and syntactically valid.
+
+  - id: P-GL-DEFAULT-BRANCH-PROTECTED
+    name: Default Branch Is Protected
+    parameters:
+      - name: repository
+        type: C-GL-REPOSITORY
+    returns: boolean
+    definition: >
+      True if repository default branch is marked protected and protected-branch rules are enforced for privileged operations.
+
+  - id: P-GL-DEFAULT-IS-RESTRICTIVE
+    name: Default Privacy Is Restrictive
+    parameters:
+      - name: setting
+        type: any
+    returns: boolean
+    definition: >
+      True if the default visibility and sharing controls resolve to the least-permissive expected safe default.
+
+  - id: P-GL-DEPENDENCY-FORMAT-VALID
+    name: Dependency Descriptor Format Is Valid
+    parameters:
+      - name: dependency
+        type: any
+    returns: boolean
+    definition: >
+      True if dependency format, schema version, and manifest syntax are valid before processing.
+
+  - id: P-GL-GRANTER-HAS-AUTHORITY
+    name: Grantor Has Authority
+    parameters:
+      - name: grantor
+        type: C-GL-USER
+      - name: grant_level
+        type: string
+    returns: boolean
+    definition: >
+      True if grantor has sufficient privilege to grant the requested membership level.
+
+  - id: P-GL-IS-ADMIN
+    name: User Is Instance Admin
+    parameters:
+      - name: user
+        type: C-GL-USER
+    returns: boolean
+    definition: >
+      True if user has active administrator role with explicit admin privileges in the current instance context.
+
+  - id: P-GL-IS-INSTANCE-ADMIN
+    name: User Is Instance Admin
+    parameters:
+      - name: user
+        type: C-GL-USER
+    returns: boolean
+    definition: >
+      True if user has instance-level administrative privileges, not just project-level maintainer access.
+
+  - id: P-GL-MEMBERSHIP-EXPIRED
+    name: Membership Is Expired
+    parameters:
+      - name: membership
+        type: C-GL-MEMBERSHIP
+    returns: boolean
+    definition: >
+      True if the membership is past its configured expiry timestamp or otherwise marked inactive.
+
+  - id: P-GL-MEMBERSHIP-GRANTS-ACCESS
+    name: Membership Grants Access
+    parameters:
+      - name: membership
+        type: C-GL-MEMBERSHIP
+    returns: boolean
+    definition: >
+      True if the membership token currently provides effective access through project, group, and token inheritance rules.
+
+  - id: P-GL-MEMBERSHIP-SCOPE-BOUNDED
+    name: Membership Scope Is Bounded
+    parameters:
+      - name: membership
+        type: C-GL-MEMBERSHIP
+    returns: boolean
+    definition: >
+      True if membership permissions cannot escape the intended scope and are constrained to authorized resources.
+
+  - id: P-GL-NO-EVENT-HANDLERS
+    name: Output Contains No Event Handlers
+    parameters:
+      - name: html
+        type: string
+    returns: boolean
+    definition: >
+      True if rendered output contains no inline event-handler attributes such as onclick, onerror, or onload.
+
+  - id: P-GL-NO-SCRIPT-ELEMENTS
+    name: Output Contains No Script Elements
+    parameters:
+      - name: html
+        type: string
+    returns: boolean
+    definition: >
+      True if rendered output contains no script tags or script-like executable blocks.
+
+  - id: P-GL-OUTPUT-ENCODING-MATCHES-CONTEXT
+    name: Output Encoding Matches Rendering Context
+    parameters:
+      - name: output
+        type: any
+    returns: boolean
+    definition: >
+      True if encoding and escaping for rendered output match the context in which the output will be embedded.
+
+  - id: P-GL-PARSER-CODE-EXEC-DISABLED
+    name: Parser Code Execution Is Disabled
+    parameters:
+      - name: parser
+        type: C-GL-PARSER
+    returns: boolean
+    definition: >
+      True if parser runtime execution hooks are disabled and untrusted input cannot execute native code.
+
+  - id: P-GL-PRIVACY-CHECKED
+    name: Privacy Controls Are Checked
+    parameters:
+      - name: exposure
+        type: any
+    returns: boolean
+    definition: >
+      True if privacy-sensitive exposure is checked against policy before revealing potentially sensitive fields.
+
+  - id: P-GL-PRIVACY-ENFORCEMENT-CONSISTENT
+    name: Privacy Enforcement Is Consistent
+    parameters:
+      - name: data
+        type: any
+      - name: path_a
+        type: any
+      - name: path_b
+        type: any
+    returns: boolean
+    definition: >
+      True if equivalent privacy-controlled data yields equivalent visibility and access outcomes across the two evaluated paths.
+
+  - id: P-GL-PROJECT-VISIBLE-TO
+    name: Project Is Visible To User
+    parameters:
+      - name: project
+        type: C-GL-PROJECT
+      - name: user
+        type: C-GL-USER
+    returns: boolean
+    definition: >
+      True if project visibility rules allow the user to view project content.
+
+  - id: P-GL-SANITIZED-VIA-ALLOWLIST
+    name: Output Sanitized Via Allowlist
+    parameters:
+      - name: html
+        type: any
+    returns: boolean
+    definition: >
+      True if output is filtered using an allowlist-driven sanitizer before rendering.
+
+  - id: P-GL-SOURCE-VISIBLE-TO
+    name: Feed Source Is Visible To User
+    parameters:
+      - name: source
+        type: any
+      - name: viewer
+        type: C-GL-USER
+    returns: boolean
+    definition: >
+      True if feed source visibility is authorized for the consuming viewer.
+
+  - id: P-GL-USER-AUTHENTICATED
+    name: User Is Authenticated
+    parameters:
+      - name: user
+        type: C-GL-USER
+    returns: boolean
+    definition: >
+      True if the user has a valid current authenticated session and the session has not been revoked.
+
+  - id: P-GL-URL-SCHEME-SAFE
+    name: URL Uses Safe Scheme
+    parameters:
+      - name: url
+        type: string
+    returns: boolean
+    definition: >
+      True if URL scheme is restricted to safe schemes (for example http or https) and excludes javascript:, data:, file:, and other unsafe schemes.
+
+  - id: P-GL-FEED-TOKEN-SCOPE-LIMITED
+    name: Feed Token Is Scope Limited
+    parameters:
+      - name: token
+        type: string
+    returns: boolean
+    definition: >
+      True if feed token scope is constrained to specific feed endpoints and cannot access unrelated API surfaces.
+
+  - id: P-GL-FEED-TOKEN-VALID
+    name: Feed Token Is Valid
+    parameters:
+      - name: token
+        type: string
+      - name: feed
+        type: C-GL-RSS-FEED
+    returns: boolean
+    definition: >
+      True if token is well-formed, not expired, and issued for the requested feed.
+
+  - id: P-GL-EMAIL-VISIBLE-TO
+    name: Email Visible To User
+    parameters:
+      - name: target_user
+        type: C-GL-USER
+      - name: accessor
+        type: C-GL-USER
+    returns: boolean
+    definition: >
+      True if target_user's email is currently allowed to be viewed by accessor according to visibility and relationship rules.
+
+  - id: P-GL-INHERITED-LEVEL-BOUNDED
+    name: Inherited Access Level Is Bounded
+    parameters:
+      - name: membership
+        type: C-GL-MEMBERSHIP
+    returns: boolean
+    definition: >
+      True if inherited access level from group or parent membership does not exceed allowed boundaries.
+
+invariants:
+  - id: INV-GL-API-AUTHZ-CONSISTENT
+    status: ACTIVE
+    rule: >
+      API endpoints must enforce the same authorization checks as corresponding UI endpoints. The API must never be less restrictive than the UI for equivalent operations.
+    logic: |
+      FORALL operation: C-GL-REQUEST.
+        P-GL-API-UI-SAME-AUTHZ(operation)
+    predicates:
+      - P-GL-API-UI-SAME-AUTHZ
+    criticality: P1
+    tags:
+      - authz
+      - integrity
+
+  - id: INV-GL-API-STATE-CHANGE-REQUEST-AUTHENTICITY-VERIFIED
+    status: ACTIVE
+    rule: >
+      State-changing API endpoints must require and validate a request authenticity proof before processing the request.
+    logic: |
+      FORALL request: C-GL-REQUEST.
+        P-GL-REQUEST-IS-STATE-CHANGING(request)
+          IMPLIES P-GL-REQUEST-AUTHENTICITY-PROOF-VALID(request)
+    predicates:
+      - P-GL-REQUEST-AUTHENTICITY-PROOF-VALID
+      - P-GL-REQUEST-IS-STATE-CHANGING
+    criticality: P0
+    tags:
+      - integrity
+      - authn
+
+  - id: INV-GL-REQUEST-AUTHENTICITY-PROOF-VALID
+    status: ACTIVE
+    rule: >
+      State-changing interactions must proceed only when request authenticity proof is valid and bound to the acting user and operation.
+    logic: |
+      FORALL request: C-GL-REQUEST.
+        P-GL-REQUEST-IS-STATE-CHANGING(request)
+          IMPLIES P-GL-REQUEST-AUTHENTICITY-PROOF-VALID(request)
+    predicates:
+      - P-GL-REQUEST-AUTHENTICITY-PROOF-VALID
+      - P-GL-REQUEST-IS-STATE-CHANGING
+    criticality: P0
+    tags:
+      - integrity
+      - authn
+
+  - id: INV-GL-API-ORIGIN-CHECKED
+    status: ACTIVE
+    rule: >
+      API endpoints must validate the request Origin header against the configured allowlist before processing cross-origin requests.
+    logic: |
+      FORALL request: C-GL-REQUEST.
+        P-GL-ORIGIN-ALLOWED(request)
+    predicates:
+      - P-GL-ORIGIN-ALLOWED
+    criticality: P1
+    tags:
+      - integrity
+      - authn
+
+  - id: INV-GL-API-UI-PARITY
+    status: ACTIVE
+    rule: >
+      API enforces the same validations as UI. APIs must not be backdoors around UI validation. API should be equally or more strict than UI.
+    logic: |
+      FORALL operation: any.
+        P-GL-API-UI-SAME-AUTHZ(operation)
+    predicates:
+      - P-GL-API-UI-SAME-AUTHZ
+      - P-GL-API-VALIDATION-COMPLETE
+    criticality: P0
+    tags:
+      - integrity
+      - authz
+
+  - id: INV-GL-ARCHIVE-ENTRY-BOUNDARY-ENFORCED
+    status: ACTIVE
+    rule: >
+      Every archive entry path must resolve to a location within the extraction root directory after canonicalization. Entries with traversal sequences, absolute paths, or symlink targets outside the boundary are rejected before extraction.
+    logic: |
+      FORALL archive: C-GL-ARCHIVE.
+        FORALL entry_path: string.
+          P-GL-ARCHIVE-ENTRY-WITHIN-BOUNDARY(entry_path, archive.extraction_root)
+    predicates:
+      - P-GL-ARCHIVE-ENTRY-WITHIN-BOUNDARY
+      - P-GL-NO-DOTDOT
+      - P-GL-PATH-CANONICALIZED
+    criticality: P0
+    tags:
+      - data
+      - authz
+
+  - id: INV-GL-ARCHIVE-EXTRACTION-BOUNDARY-ENFORCED
+    status: ACTIVE
+    rule: >
+      After archive extraction completes, all created files must exist within the extraction root directory. This is the post-extraction verification that no file escaped the intended boundary during the extraction process.
+    logic: |
+      FORALL extraction: C-GL-ARCHIVE.
+        FORALL file: C-GL-FILE.
+          P-GL-PATH-IN-WORKSPACE(file.path, extraction.extraction_root)
+    predicates:
+      - P-GL-PATH-IN-WORKSPACE
+    criticality: P0
+    tags:
+      - data
+      - authz
+
+  - id: INV-GL-ARCHIVE-SIZE-BOUNDED
+    status: ACTIVE
+    rule: >
+      Archive total uncompressed size must not exceed the configured maximum. This prevents resource exhaustion from decompression bombs (archives with extreme compression ratios).
+    logic: |
+      FORALL archive: C-GL-ARCHIVE.
+        P-GL-ARCHIVE-SIZE-WITHIN-LIMIT(archive, MAX_ARCHIVE_SIZE)
+    predicates:
+      - P-GL-ARCHIVE-SIZE-WITHIN-LIMIT
+    criticality: P1
+    tags:
+      - availability
+
+  - id: INV-GL-ASSIGNMENT-NOTIFIES-ONLY-AUTHORIZED
+    status: ACTIVE
+    rule: >
+      Assignment notifications for a merge request must only be sent to users who have access to that merge request.
+    logic: |
+      FORALL notification: C-GL-NOTIFICATION.
+        FORALL recipient: C-GL-USER.
+          P-GL-CAN-ACCESS-MR(recipient, notification.mr)
+    predicates:
+      - P-GL-CAN-ACCESS-MR
+    criticality: P2
+    tags:
+      - confidentiality
+      - authz
+
+  - id: INV-GL-BLOB-SIZE-LIMITED
+    status: ACTIVE
+    rule: >
+      Blob content processed for display must be size-bounded. Large blobs are rejected before expensive parsing operations.
+    logic: |
+      FORALL blob: C-GL-FILE.
+        render(blob) IMPLIES P-GL-BLOB-SIZE-ACCEPTABLE(blob, MAX_RENDER_SIZE)
+    predicates:
+      - P-GL-BLOB-SIZE-ACCEPTABLE
+    criticality: P2
+    tags:
+      - data
+      - availability
+
+  - id: INV-GL-BRANCH-EXISTS
+    status: ACTIVE
+    rule: >
+      Operations referencing a branch must verify the branch exists in the repository before proceeding.
+    logic: |
+      FORALL mr: C-GL-MERGE-REQUEST.
+        CREATE(user, mr) IMPLIES P-GL-BRANCH-EXISTS(mr.source_branch, mr.project)
+    predicates:
+      - P-GL-BRANCH-EXISTS
+    criticality: P2
+    tags:
+      - data
+      - integrity
+
+  - id: INV-GL-CSP
+    status: ACTIVE
+    rule: >
+      Content Security Policy headers must be present on all HTML responses to prevent cross-site scripting and code injection attacks.
+    logic: |
+      FORALL response: html_response.
+        P-GL-CSP-HEADER-PRESENT(response)
+    predicates:
+      - P-GL-CSP-HEADER-PRESENT
+    criticality: P1
+    tags:
+      - integrity
+      - confidentiality
+
+  - id: INV-GL-CSP-NO-INLINE
+    status: ACTIVE
+    rule: >
+      HTTP responses must include a Content-Security-Policy header whose script-src directive does not permit unsafe-inline, preventing inline script injection.
+    logic: |
+      FORALL response: C-GL-REQUEST.
+        P-GL-CSP-NO-UNSAFE-INLINE(response)
+    predicates:
+      - P-GL-CSP-NO-UNSAFE-INLINE
+    criticality: P1
+    tags:
+      - integrity
+      - data
+
+  - id: INV-GL-CSP-NO-UNSAFE-INLINE
+    status: ACTIVE
+    rule: >
+      HTML responses must forbid unsafe-inline scripts in effective CSP configuration to prevent inline script injection.
+    logic: |
+      FORALL response: C-GL-REQUEST.
+        P-GL-CSP-NO-UNSAFE-INLINE(response)
+    predicates:
+      - P-GL-CSP-NO-UNSAFE-INLINE
+    criticality: P1
+    tags:
+      - integrity
+      - confidentiality
+
+  - id: INV-GL-DEPENDENCY-VALID
+    status: ACTIVE
+    rule: >
+      Dependency specifications extracted from project files must be validated for format correctness and version constraint integrity before processing.
+    logic: |
+      FORALL dep: dependency_spec.
+        P-GL-DEPENDENCY-FORMAT-VALID(dep)
+    predicates:
+      - P-GL-DEPENDENCY-FORMAT-VALID
+    criticality: P2
+    tags:
+      - data
+      - integrity
+
+  - id: INV-GL-DEVFILE-PARSER-CONSISTENCY-ENFORCED
+    status: ACTIVE
+    rule: >
+      Devfile YAML parsing must produce consistent results between validation and runtime. Custom YAML tags that could cause parser differentials (where the validator sees one structure but the runtime sees another) must be rejected before parsing.
+    logic: |
+      FORALL devfile: C-GL-DEVFILE.
+        P-GL-YAML-NO-CUSTOM-TAGS(devfile.raw_content)
+    predicates:
+      - P-GL-YAML-NO-CUSTOM-TAGS
+    criticality: P0
+    tags:
+      - integrity
+      - data
+
+  - id: INV-GL-DEVFILE-REGISTRY-SOURCE-AUTHORIZED
+    status: ACTIVE
+    rule: >
+      The registry_url extracted from a devfile must be checked against the instance-level allowlist of approved devfile registries before any outbound request is made. User-specified registry URLs not on the allowlist are rejected.
+    logic: |
+      FORALL devfile: C-GL-DEVFILE.
+        FORALL instance_allowlist: any.
+          P-GL-REGISTRY-URL-ALLOWLISTED(devfile.registry_url, instance_allowlist)
+    predicates:
+      - P-GL-REGISTRY-URL-ALLOWLISTED
+    criticality: P0
+    tags:
+      - authz
+      - data
+
+  - id: INV-GL-DEVFILE-SCHEMA-VALID
+    status: ACTIVE
+    rule: >
+      Devfile content must validate against the JSON schema for its declared schemaVersion. Unknown fields are rejected. This ensures the devfile structure matches expectations before values are extracted.
+    logic: |
+      FORALL devfile: C-GL-DEVFILE.
+        P-GL-DEVFILE-SCHEMA-CONFORMS(devfile)
+    predicates:
+      - P-GL-DEVFILE-SCHEMA-CONFORMS
+    criticality: P1
+    tags:
+      - integrity
+      - data
+
+  - id: INV-GL-EMAIL
+    status: ACTIVE
+    rule: >
+      User email addresses must only be exposed to authorized viewers based on the user's email visibility privacy setting.
+    logic: |
+      FORALL user: C-GL-USER.
+        FORALL accessor: C-GL-USER.
+          READ(accessor, user.email) IMPLIES P-GL-EMAIL-VISIBLE-TO(user, accessor)
+    predicates:
+      - P-GL-EMAIL-VISIBLE-TO
+    criticality: P1
+    tags:
+      - confidentiality
+      - authz
+
+  - id: INV-GL-EMAIL-VISIBILITY-ENFORCED
+    status: ACTIVE
+    rule: >
+      User.email is accessible only when visibility settings permit: email is public, accessor is a teammate, or accessor is the user themselves.
+    logic: |
+      FORALL accessor: C-GL-USER.
+        FORALL user: C-GL-USER.
+          READ(accessor, user.email) IMPLIES (
+            P-GL-EMAIL-VISIBILITY-PUBLIC(user) OR
+            P-GL-ACCESSOR-IS-TEAMMATE(accessor, user) OR
+            P-GL-ACCESSOR-IS-SELF(accessor, user)
+          )
+    predicates:
+      - P-GL-EMAIL-VISIBILITY-PUBLIC
+      - P-GL-ACCESSOR-IS-TEAMMATE
+      - P-GL-ACCESSOR-IS-SELF
+    criticality: P1
+    tags:
+      - confidentiality
+      - data
+
+  - id: INV-GL-FEED-AUTH-REQUIRED
+    status: ACTIVE
+    rule: >
+      Non-public feed access requires authentication via a valid feed token or session.
+    logic: |
+      FORALL user: C-GL-USER.
+        FORALL feed: C-GL-RSS-FEED.
+        NOT P-GL-FEED-PUBLIC(feed) IMPLIES ACCESS(user, feed) IMPLIES P-GL-FEED-TOKEN-VALID(user.token, feed)
+    predicates:
+      - P-GL-FEED-PUBLIC
+      - P-GL-FEED-TOKEN-VALID
+    criticality: P1
+    tags:
+      - authn
+
+  - id: INV-GL-FEED-AUTH-TOKEN
+    status: ACTIVE
+    rule: >
+      Feed authentication tokens must be scoped to specific feed types and cannot be used for general API authentication.
+    logic: |
+      FORALL token: feed_token.
+        P-GL-FEED-TOKEN-SCOPE-LIMITED(token)
+    predicates:
+      - P-GL-FEED-TOKEN-SCOPE-LIMITED
+    criticality: P1
+    tags:
+      - authn
+      - authz
+
+  - id: INV-GL-FEED-AUTHOR-PRIVACY
+    status: ACTIVE
+    rule: >
+      Feed entries must respect author privacy settings. Author email and identity details must be redacted when the author's privacy settings restrict visibility.
+    logic: |
+      FORALL entry: feed_entry.
+        P-GL-FEED-AUTHOR-PRIVACY-RESPECTED(entry)
+    predicates:
+      - P-GL-FEED-AUTHOR-PRIVACY-RESPECTED
+    criticality: P1
+    tags:
+      - confidentiality
+
+  - id: INV-GL-FEED-FORMAT-VALID
+    status: ACTIVE
+    rule: >
+      Generated RSS/Atom feed output must conform to the declared feed format specification with properly escaped content.
+    logic: |
+      FORALL feed: C-GL-RSS-FEED.
+        P-GL-FEED-FORMAT-CONFORMANT(feed)
+    predicates:
+      - P-GL-FEED-FORMAT-CONFORMANT
+    criticality: P2
+    tags:
+      - data
+      - integrity
+
+  - id: INV-GL-FEED-NO-PRIVATE-DATA
+    status: ACTIVE
+    rule: >
+      Feed content must not include private project data, private user information, or internal system details regardless of feed type.
+    logic: |
+      FORALL feed: C-GL-RSS-FEED.
+        FORALL entry: any.
+          P-GL-FEED-ENTRY-NO-PRIVATE-DATA(entry)
+    predicates:
+      - P-GL-FEED-ENTRY-NO-PRIVATE-DATA
+    criticality: P1
+    tags:
+      - confidentiality
+
+  - id: INV-GL-FEED-PROJECT-VISIBILITY
+    status: ACTIVE
+    rule: >
+      Feeds must only include entries from projects visible to the feed consumer. Private project content must not appear in public feeds.
+    logic: |
+      FORALL feed: C-GL-RSS-FEED.
+        FORALL entry: any.
+          P-GL-PROJECT-VISIBLE-TO(entry.project, feed.consumer)
+    predicates:
+      - P-GL-PROJECT-VISIBLE-TO
+    criticality: P1
+    tags:
+      - authz
+      - confidentiality
+
+  - id: INV-GL-FEED-RATE-LIMIT
+    status: ACTIVE
+    rule: >
+      Feed endpoints must enforce rate limiting to prevent abuse and resource exhaustion from excessive feed requests.
+    logic: |
+      FORALL request: feed_request.
+        P-GL-RATE-LIMIT-NOT-EXCEEDED(request)
+    predicates:
+      - P-GL-RATE-LIMIT-NOT-EXCEEDED
+    criticality: P2
+    tags:
+      - availability
+
+  - id: INV-GL-FEED-RESPECTS-PRIVACY
+    status: ACTIVE
+    rule: >
+      Feed generators apply the same access controls as web views. RSS/Atom feeds must enforce identical authorization rules as HTML views.
+    logic: |
+      FORALL feed: C-GL-RSS-FEED.
+        FORALL field: any.
+          P-GL-FEED-ACCESS-CHECKED(feed.viewer, field)
+    predicates:
+      - P-GL-FEED-ACCESS-CHECKED
+    criticality: P1
+    tags:
+      - integrity
+      - confidentiality
+
+  - id: INV-GL-FEED-SANITIZE
+    status: ACTIVE
+    rule: >
+      Feed content derived from user input must be sanitized to prevent injection of malicious content into feed consumers.
+    logic: |
+      FORALL entry: feed_entry.
+        P-GL-CONTENT-SANITIZED(entry.content)
+    predicates:
+      - P-GL-CONTENT-SANITIZED
+    criticality: P1
+    tags:
+      - data
+      - integrity
+
+  - id: INV-GL-FEED-SOURCE-VISIBILITY
+    status: ACTIVE
+    rule: >
+      Feed source references must respect project and group visibility settings. Only sources accessible to the feed consumer may be included.
+    logic: |
+      FORALL feed: C-GL-RSS-FEED.
+        FORALL source: any.
+          P-GL-SOURCE-VISIBLE-TO(source, feed.consumer)
+    predicates:
+      - P-GL-SOURCE-VISIBLE-TO
+    criticality: P1
+    tags:
+      - authz
+      - confidentiality
+
+  - id: INV-GL-FEED-SOURCE-VISIBLE
+    status: ACTIVE
+    rule: >
+      Feed generation must verify source project visibility before including content. Only publicly visible or authorized sources may be rendered.
+      logic: |
+      FORALL feed: C-GL-RSS-FEED.
+        FORALL source: any.
+          P-GL-SOURCE-VISIBLE-TO(source, feed.consumer)
+    predicates:
+      - P-GL-SOURCE-VISIBLE-TO
+    criticality: P1
+    tags:
+      - authz
+      - confidentiality
+
+  - id: INV-GL-FEED-TOKEN-SCOPE
+    status: ACTIVE
+    rule: >
+      Feed tokens must be scoped to their intended feed type and cannot grant access beyond the specific feed endpoint they were issued for.
+    logic: |
+      FORALL token: feed_token.
+        P-GL-FEED-TOKEN-SCOPE-LIMITED(token)
+    predicates:
+      - P-GL-FEED-TOKEN-SCOPE-LIMITED
+    criticality: P1
+    tags:
+      - authn
+      - authz
+
+  - id: INV-GL-FEED-TOKEN-VALID
+    status: ACTIVE
+    rule: >
+      Feed access tokens must be validated for authenticity, expiry, and scope before granting feed access.
+    logic: |
+      FORALL token: feed_token.
+        ACCESS(token, feed) IMPLIES P-GL-FEED-TOKEN-VALID(token, feed)
+    predicates:
+      - P-GL-FEED-TOKEN-VALID
+    criticality: P1
+    tags:
+      - authn
+
+  - id: INV-GL-FEED-XML-ESCAPE
+    status: ACTIVE
+    rule: >
+      All user-derived content included in XML feed output must be properly XML-escaped to prevent injection attacks on feed consumers.
+      logic: |
+        FORALL entry: feed_entry.
+        FORALL field: any.
+          P-GL-XML-ESCAPED(field)
+    predicates:
+      - P-GL-XML-ESCAPED
+    criticality: P1
+    tags:
+      - data
+      - integrity
+
+  - id: INV-GL-FILE
+    status: ACTIVE
+    rule: >
+      File operations must validate that the target file exists, is within authorized boundaries, and the user has appropriate permissions.
+    logic: |
+      FORALL file: C-GL-FILE.
+        ACCESS(user, file) IMPLIES P-GL-FILE-ACCESS-AUTHORIZED(user, file)
+    predicates:
+      - P-GL-FILE-ACCESS-AUTHORIZED
+    criticality: P1
+    tags:
+      - authz
+      - data
+
+  - id: INV-GL-FILE-BRANCH
+    status: ACTIVE
+    rule: >
+      File operations must target a valid, existing branch in the repository. Files cannot be created or modified on non-existent branches.
+    logic: |
+      FORALL file_op: file_operation.
+        P-GL-BRANCH-EXISTS(file_op.branch, file_op.project)
+    predicates:
+      - P-GL-BRANCH-EXISTS
+    criticality: P2
+    tags:
+      - data
+      - integrity
+
+  - id: INV-GL-FILE-BRANCH-AUTH
+    status: ACTIVE
+    rule: >
+      File modifications on protected branches must verify the user has push access to that specific branch, not just general project access.
+    logic: |
+      FORALL file_op: file_write.
+        P-GL-BRANCH-PUSH-AUTHORIZED(file_op.user, file_op.branch)
+    predicates:
+      - P-GL-BRANCH-PUSH-AUTHORIZED
+    criticality: P1
+    tags:
+      - authz
+
+  - id: INV-GL-FILE-CREATED
+    status: ACTIVE
+    rule: >
+      After a successful file creation operation, the file must exist at the specified path within the authorized boundary.
+    logic: |
+      FORALL file: C-GL-FILE.
+        CREATE(user, file) IMPLIES P-GL-FILE-EXISTS(file) AND P-GL-PATH-IN-WORKSPACE(file.path, file.workspace.root)
+    predicates:
+      - P-GL-FILE-EXISTS
+      - P-GL-PATH-IN-WORKSPACE
+    criticality: P2
+    tags:
+      - integrity
+
+  - id: INV-GL-FILE-LOCATION-VALID
+    status: ACTIVE
+    rule: >
+      File location must resolve to a path within the authorized filesystem boundary after canonicalization.
+    logic: |
+      FORALL file: C-GL-FILE.
+        P-GL-PATH-CANONICALIZED(file.path) AND P-GL-PATH-IN-WORKSPACE(file.path, file.boundary)
+    predicates:
+      - P-GL-PATH-CANONICALIZED
+      - P-GL-PATH-IN-WORKSPACE
+    criticality: P0
+    tags:
+      - authz
+      - data
+
+  - id: INV-GL-FILE-PATH
+    status: ACTIVE
+    rule: >
+      File paths must be validated, canonicalized, and confirmed within authorized boundaries before any filesystem operation.
+    logic: |
+      FORALL file: C-GL-FILE.
+        P-GL-NO-DOTDOT(file.path) AND P-GL-PATH-CANONICALIZED(file.path)
+    predicates:
+      - P-GL-NO-DOTDOT
+      - P-GL-PATH-CANONICALIZED
+    criticality: P0
+    tags:
+      - data
+      - authz
+
+  - id: INV-GL-FILE-PATH-VALID
+    status: ACTIVE
+    rule: >
+      File paths must conform to allowed character sets and length constraints. Null bytes, control characters, and excessively long paths must be rejected.
+    logic: |
+      FORALL file: C-GL-FILE.
+        P-GL-FILE-PATH-FORMAT-VALID(file.path)
+    predicates:
+      - P-GL-FILE-PATH-FORMAT-VALID
+    criticality: P1
+    tags:
+      - data
+
+  - id: INV-GL-FILE-PERMISSION
+    status: ACTIVE
+    rule: >
+      File operations require the acting user to have the appropriate permission level for the operation type on the target project.
+    logic: |
+      FORALL file: C-GL-FILE.
+        FORALL user: C-GL-USER.
+          ACCESS(user, file) IMPLIES P-GL-USER-HAS-FILE-PERMISSION(user, file, file.operation)
+    predicates:
+      - P-GL-USER-HAS-FILE-PERMISSION
+    criticality: P1
+    tags:
+      - authz
+
+  - id: INV-GL-FILE-PERMISSIONS-SET
+    status: ACTIVE
+    rule: >
+      Created files must have their filesystem permissions set to the minimum required for their purpose, following least privilege.
+    logic: |
+      FORALL file: C-GL-FILE.
+        CREATE(system, file) IMPLIES P-GL-FILE-PERMISSIONS-MINIMAL(file)
+    predicates:
+      - P-GL-FILE-PERMISSIONS-MINIMAL
+    criticality: P2
+    tags:
+      - authz
+      - integrity
+
+  - id: INV-GL-FILE-PROJECT
+    status: ACTIVE
+    rule: >
+      File operations must be scoped to the project context. Files cannot be accessed or modified across project boundaries.
+    logic: |
+      FORALL file: C-GL-FILE.
+        file.project_id IMPLIES P-GL-FILE-IN-PROJECT(file, file.project)
+    predicates:
+      - P-GL-FILE-IN-PROJECT
+    criticality: P1
+    tags:
+      - authz
+
+  - id: INV-GL-FILE-PROJECT-SCOPE
+    status: ACTIVE
+    rule: >
+      File access must be restricted to the project scope. A user's access to files in one project does not grant access to files in other projects.
+    logic: |
+      FORALL file: C-GL-FILE.
+        FORALL user: C-GL-USER.
+          ACCESS(user, file) IMPLIES P-GL-IS-PROJECT-MEMBER(user, file.project)
+    predicates:
+      - P-GL-IS-PROJECT-MEMBER
+    criticality: P1
+    tags:
+      - authz
+
+  - id: INV-GL-FILE-SIZE
+    status: ACTIVE
+    rule: >
+      File size must be validated against configured limits before storage or processing to prevent resource exhaustion.
+    logic: |
+      FORALL file: C-GL-FILE.
+        P-GL-FILE-SIZE-WITHIN-LIMIT(file)
+    predicates:
+      - P-GL-FILE-SIZE-WITHIN-LIMIT
+    criticality: P2
+    tags:
+      - availability
+
+  - id: INV-GL-FILE-SIZE-LIMIT
+    status: ACTIVE
+    rule: >
+      File uploads and creation operations must enforce maximum size limits. Files exceeding the configured limit must be rejected before processing.
+    logic: |
+      FORALL file: C-GL-FILE.
+        CREATE(user, file) IMPLIES P-GL-FILE-SIZE-WITHIN-LIMIT(file)
+    predicates:
+      - P-GL-FILE-SIZE-WITHIN-LIMIT
+    criticality: P2
+    tags:
+      - availability
+
+  - id: INV-GL-FILE-WITHIN-WORKSPACE
+    status: ACTIVE
+    rule: >
+      All files created within a workspace context must have their resolved path within the workspace root directory. No file may exist outside the workspace boundary.
+    logic: |
+      FORALL file: C-GL-FILE.
+        FORALL workspace: C-GL-WORKSPACE.
+          P-GL-FILE-IN-WORKSPACE(file, workspace)
+            IMPLIES P-GL-PATH-IN-WORKSPACE(file.path, workspace.root_path)
+    predicates:
+      - P-GL-PATH-IN-WORKSPACE
+      - P-GL-FILE-IN-WORKSPACE
+    criticality: P0
+    tags:
+      - authz
+      - data
+
+  - id: INV-GL-IMPORT-DATA-VALIDATED
+    status: ACTIVE
+    rule: >
+      Imported project data must be validated for structure, size, and content safety before being applied to the target project.
+    logic: |
+      FORALL import_data: import_payload.
+        P-GL-IMPORT-STRUCTURE-VALID(import_data) AND P-GL-IMPORT-SIZE-BOUNDED(import_data)
+    predicates:
+      - P-GL-IMPORT-STRUCTURE-VALID
+      - P-GL-IMPORT-SIZE-BOUNDED
+    criticality: P1
+    tags:
+      - data
+      - integrity
+
+  - id: INV-GL-INPUT-LENGTH-VALID
+    status: ACTIVE
+    rule: >
+      User input fields must be validated against maximum length constraints before processing to prevent buffer issues and storage abuse.
+    logic: |
+      FORALL input: user_input.
+        P-GL-INPUT-LENGTH-WITHIN-LIMIT(input)
+    predicates:
+      - P-GL-INPUT-LENGTH-WITHIN-LIMIT
+    criticality: P2
+    tags:
+      - data
+      - availability
+
+  - id: INV-GL-MEMBER-CHECK-ALL-ACTIONS
+    status: ACTIVE
+    rule: >
+      All state-changing actions on project resources must verify the actor's membership and permission level before execution.
+    logic: |
+      FORALL action: state_changing_action.
+        P-GL-IS-PROJECT-MEMBER(action.actor, action.project)
+    predicates:
+      - P-GL-IS-PROJECT-MEMBER
+    criticality: P0
+    tags:
+      - authz
+
+  - id: INV-GL-MEMBER-EXPIRED-DENY
+    status: ACTIVE
+    rule: >
+      Expired memberships must not grant any access. Once a membership's expiry date has passed, all permission checks must return denied.
+    logic: |
+      FORALL membership: C-GL-MEMBERSHIP.
+        P-GL-MEMBERSHIP-EXPIRED(membership) IMPLIES NOT P-GL-MEMBERSHIP-GRANTS-ACCESS(membership)
+    predicates:
+      - P-GL-MEMBERSHIP-EXPIRED
+      - P-GL-MEMBERSHIP-GRANTS-ACCESS
+    criticality: P0
+    tags:
+      - authz
+
+  - id: INV-GL-MEMBER-GRANT-AUTHORITY
+    status: ACTIVE
+    rule: >
+      Only users with sufficient authority (Owner or Admin) can grant membership to others. A member cannot grant access levels higher than their own.
+    logic: |
+      FORALL granter: C-GL-USER.
+        FORALL grant: membership_grant.
+          P-GL-GRANTER-HAS-AUTHORITY(granter, grant.level)
+    predicates:
+      - P-GL-GRANTER-HAS-AUTHORITY
+    criticality: P0
+    tags:
+      - authz
+
+  - id: INV-GL-MEMBER-INHERIT-MAX
+    status: ACTIVE
+    rule: >
+      Inherited membership access level must not exceed the parent group's access level. Subgroup membership cannot escalate privileges beyond parent scope.
+    logic: |
+      FORALL member: C-GL-MEMBERSHIP.
+        P-GL-INHERITED-LEVEL-BOUNDED(member)
+    predicates:
+      - P-GL-INHERITED-LEVEL-BOUNDED
+    criticality: P1
+    tags:
+      - authz
+
+  - id: INV-GL-MEMBER-LEVEL-HIERARCHY
+    status: ACTIVE
+    rule: >
+      Access levels must follow the defined hierarchy (Guest < Reporter < Developer < Maintainer < Owner). Higher levels include all lower-level permissions.
+    logic: |
+      FORALL member: C-GL-MEMBERSHIP.
+        P-GL-ACCESS-LEVEL-VALID(member.access_level)
+    predicates:
+      - P-GL-ACCESS-LEVEL-VALID
+    criticality: P1
+    tags:
+      - authz
+
+  - id: INV-GL-MEMBER-NO-SELF-ELEVATE
+    status: ACTIVE
+    rule: >
+      Users cannot elevate their own access level. Self-modification of membership access level must be rejected.
+    logic: |
+      FORALL user: C-GL-USER.
+        FORALL membership: C-GL-MEMBERSHIP.
+          UPDATE(user, membership.access_level)
+            IMPLIES P-GL-NOT-SELF-ELEVATION(user, membership)
+    predicates:
+      - P-GL-NOT-SELF-ELEVATION
+    criticality: P0
+    tags:
+      - authz
+
+  - id: INV-GL-MEMBER-OWNER-REQUIRED
+    status: ACTIVE
+    rule: >
+      Every project and group must have at least one Owner-level member. The last owner cannot be removed or demoted.
+    logic: |
+      FORALL project: C-GL-PROJECT.
+        P-GL-HAS-OWNER(project)
+    predicates:
+      - P-GL-HAS-OWNER
+    criticality: P1
+    tags:
+      - authz
+      - integrity
+
+  - id: INV-GL-MEMBER-SCOPE-BOUNDARY
+    status: ACTIVE
+    rule: >
+      Membership grants are scoped to their target project or group. Membership in one project does not grant access to unrelated projects.
+    logic: |
+      FORALL membership: C-GL-MEMBERSHIP.
+        P-GL-MEMBERSHIP-SCOPE-BOUNDED(membership)
+    predicates:
+      - P-GL-MEMBERSHIP-SCOPE-BOUNDED
+    criticality: P0
+    tags:
+      - authz
+
+  - id: INV-GL-MEMBERSHIP-ACCURATE
+    status: ACTIVE
+    rule: >
+      Membership checks must reflect the current state of membership records. Stale or cached membership data must not be used for authorization decisions.
+    logic: |
+      FORALL check: membership_check.
+        P-GL-MEMBERSHIP-DATA-CURRENT(check)
+    predicates:
+      - P-GL-MEMBERSHIP-DATA-CURRENT
+    criticality: P1
+    tags:
+      - authz
+      - integrity
+
+  - id: INV-GL-MEMBERSHIP-CACHE-VALID
+    status: ACTIVE
+    rule: >
+      Cached membership data must be invalidated when membership changes occur. Authorization decisions must not use stale cached membership state.
+    logic: |
+      FORALL cache: membership_cache.
+        P-GL-CACHE-NOT-STALE(cache)
+    predicates:
+      - P-GL-CACHE-NOT-STALE
+    criticality: P1
+    tags:
+      - authz
+      - integrity
+
+  - id: INV-GL-MEMBERSHIP-INHERIT-MAX
+    status: ACTIVE
+    rule: >
+      Inherited membership from parent groups must not exceed the maximum access level defined by the parent group's share settings.
+    logic: |
+      FORALL member: C-GL-MEMBERSHIP.
+        P-GL-INHERITED-LEVEL-BOUNDED(member)
+    predicates:
+      - P-GL-INHERITED-LEVEL-BOUNDED
+    criticality: P1
+    tags:
+      - authz
+
+  - id: INV-GL-MEMBERSHIP-REQUIRED
+    status: ACTIVE
+    rule: >
+      Actions on project resources require active membership in the project. Non-members must be denied access regardless of authentication status.
+    logic: |
+      FORALL user: C-GL-USER.
+        FORALL project: C-GL-PROJECT.
+          ACCESS(user, project.resources) IMPLIES P-GL-IS-PROJECT-MEMBER(user, project)
+    predicates:
+      - P-GL-IS-PROJECT-MEMBER
+    criticality: P0
+    tags:
+      - authz
+
+  - id: INV-GL-MR-ASSIGN-AUTHZ
+    status: ACTIVE
+    rule: >
+      Only users with assign permission can modify merge request assignees. Not all MR viewers can assign; typically requires developer role or higher.
+    logic: |
+      FORALL actor: C-GL-USER.
+        FORALL mr: C-GL-MERGE-REQUEST.
+          UPDATE(actor, mr.assignees) IMPLIES P-GL-HAS-ASSIGN-PERMISSION(actor, mr.project)
+    predicates:
+      - P-GL-HAS-ASSIGN-PERMISSION
+    criticality: P1
+    tags:
+      - authz
+
+  - id: INV-GL-MR-ASSIGN-PERMISSION
+    status: ACTIVE
+    rule: >
+      Assigning users to a merge request requires the acting user to have at least Developer-level access to the MR's project.
+    logic: |
+      FORALL user: C-GL-USER.
+        FORALL mr: C-GL-MERGE-REQUEST.
+          UPDATE(user, mr.assignees) IMPLIES P-GL-HAS-ASSIGN-PERMISSION(user, mr.project)
+    predicates:
+      - P-GL-HAS-ASSIGN-PERMISSION
+    criticality: P1
+    tags:
+      - authz
+
+  - id: INV-GL-MR-ASSIGNEE-EXISTS
+    status: ACTIVE
+    rule: >
+      Every assignee on a merge request must be a valid, active user in the system.
+      logic: |
+      FORALL mr: C-GL-MERGE-REQUEST.
+        FORALL assignee: C-GL-USER.
+          P-GL-USER-EXISTS(assignee.id) AND P-GL-USER-ACTIVE(assignee)
+    predicates:
+      - P-GL-USER-EXISTS
+      - P-GL-USER-ACTIVE
+    criticality: P2
+    tags:
+      - state
+      - integrity
+
+  - id: INV-GL-MR-ASSIGNEE-HAS-ACCESS
+    status: ACTIVE
+    rule: >
+      Assignees must have at least read access to the merge request. Assignment implies ability to view and work on MR.
+      logic: |
+      FORALL mr: C-GL-MERGE-REQUEST.
+        FORALL assignee: C-GL-USER.
+          P-GL-CAN-READ-MR(assignee, mr)
+    predicates:
+      - P-GL-CAN-READ-MR
+    criticality: P1
+    tags:
+      - authz
+      - confidentiality
+
+  - id: INV-GL-MR-ASSIGNEE-IS-MEMBER
+    status: ACTIVE
+    rule: >
+      Merge request assignees must be members of the project. Only project members should see and work on MRs; assigning non-members violates project isolation.
+      logic: |
+      FORALL mr: C-GL-MERGE-REQUEST.
+        FORALL assignee: C-GL-USER.
+          P-GL-USER-IS-PROJECT-MEMBER(assignee, mr.project)
+    predicates:
+      - P-GL-USER-IS-PROJECT-MEMBER
+      - P-GL-IS-PROJECT-MEMBER
+    criticality: P1
+    tags:
+      - authz
+      - ownership
+      - business_logic
+      - information_disclosure
+
+  - id: INV-GL-MR-AUTHOR-PROJECT-ACCESS
+    status: ACTIVE
+    rule: >
+      The MR author must have at least Developer-level access to the source project to create a merge request.
+    logic: |
+      FORALL mr: C-GL-MERGE-REQUEST.
+        CREATE(mr.author, mr) IMPLIES P-GL-IS-PROJECT-MEMBER(mr.author, mr.source_project)
+    predicates:
+      - P-GL-IS-PROJECT-MEMBER
+    criticality: P1
+    tags:
+      - authz
+
+  - id: INV-GL-MR-BRANCH-EXISTS
+    status: ACTIVE
+    rule: >
+      Merge request source and target branches must exist in their respective repositories at the time of MR creation.
+    logic: |
+      FORALL mr: C-GL-MERGE-REQUEST.
+        P-GL-BRANCH-EXISTS(mr.source_branch, mr.source_project) AND P-GL-BRANCH-EXISTS(mr.target_branch, mr.target_project)
+    predicates:
+      - P-GL-BRANCH-EXISTS
+    criticality: P2
+    tags:
+      - data
+      - integrity
+
+  - id: INV-GL-MR-CLOSED-IMMUTABLE
+    status: ACTIVE
+    rule: >
+      Closed or merged MRs must not accept further state changes to their core attributes (source branch, target branch, assignees in some cases).
+    logic: |
+      FORALL mr: C-GL-MERGE-REQUEST.
+        P-GL-MR-TERMINAL-STATE(mr) IMPLIES NOT UPDATE(user, mr.core_attributes)
+    predicates:
+      - P-GL-MR-TERMINAL-STATE
+    criticality: P2
+    tags:
+      - state
+      - integrity
+
+  - id: INV-GL-MR-CREATE-PERMISSION
+    status: ACTIVE
+    rule: >
+      Creating a merge request requires the user to have at least Developer-level access to the source project.
+    logic: |
+      FORALL user: C-GL-USER.
+        FORALL mr: C-GL-MERGE-REQUEST.
+          CREATE(user, mr) IMPLIES P-GL-USER-IS-PROJECT-MEMBER(user, mr.source_project)
+    predicates:
+      - P-GL-USER-IS-PROJECT-MEMBER
+    criticality: P1
+    tags:
+      - authz
+
+  - id: INV-GL-MR-CREATED
+    status: ACTIVE
+    rule: >
+      After successful MR creation, the merge request must exist with a valid state, associated project, and assigned unique identifier.
+    logic: |
+      FORALL mr: C-GL-MERGE-REQUEST.
+        CREATE(user, mr) IMPLIES P-GL-MR-STATE-VALID(mr)
+    predicates:
+      - P-GL-MR-STATE-VALID
+    criticality: P2
+    tags:
+      - state
+      - integrity
+
+  - id: INV-GL-MR-MERGE-APPROVAL
+    status: ACTIVE
+    rule: >
+      Merging a merge request requires all configured approval rules to be satisfied. Insufficient approvals must block the merge.
+    logic: |
+      FORALL mr: C-GL-MERGE-REQUEST.
+        EXECUTE(user, mr.merge) IMPLIES P-GL-MR-APPROVALS-SATISFIED(mr)
+    predicates:
+      - P-GL-MR-APPROVALS-SATISFIED
+    criticality: P1
+    tags:
+      - authz
+      - integrity
+
+  - id: INV-GL-MR-MERGE-PERMISSION
+    status: ACTIVE
+    rule: >
+      Merging a merge request requires the acting user to have at least Maintainer-level access to the target project.
+    logic: |
+      FORALL user: C-GL-USER.
+        FORALL mr: C-GL-MERGE-REQUEST.
+          EXECUTE(user, mr.merge) IMPLIES P-GL-HAS-MERGE-PERMISSION(user, mr.target_project)
+    predicates:
+      - P-GL-HAS-MERGE-PERMISSION
+    criticality: P1
+    tags:
+      - authz
+
+  - id: INV-GL-MR-REVIEWER-IS-MEMBER
+    status: ACTIVE
+    rule: >
+      Users assigned as MR reviewers must be active members of the MR's target project with at least Reporter-level access.
+      logic: |
+      FORALL mr: C-GL-MERGE-REQUEST.
+        FORALL reviewer: C-GL-USER.
+          P-GL-IS-PROJECT-MEMBER(reviewer, mr.target_project)
+    predicates:
+      - P-GL-IS-PROJECT-MEMBER
+    criticality: P1
+    tags:
+      - authz
+
+  - id: INV-GL-MR-UPDATE-PERMISSION
+    status: ACTIVE
+    rule: >
+      Updating merge request attributes requires the acting user to have appropriate access. Authors can update their own MRs; others need Developer+ access.
+    logic: |
+      FORALL user: C-GL-USER.
+        FORALL mr: C-GL-MERGE-REQUEST.
+          UPDATE(user, mr) IMPLIES P-GL-MR-UPDATE-AUTHORIZED(user, mr)
+    predicates:
+      - P-GL-MR-UPDATE-AUTHORIZED
+    criticality: P1
+    tags:
+      - authz
+
+  - id: INV-GL-NOTIFICATION-PAYLOAD-REDACTED
+    status: ACTIVE
+    rule: >
+      Notification payloads must redact sensitive information. Internal details, tokens, and private data must not be included in notification content.
+    logic: |
+      FORALL notification: C-GL-NOTIFICATION.
+        P-GL-NOTIFICATION-NO-SENSITIVE-DATA(notification.payload)
+    predicates:
+      - P-GL-NOTIFICATION-NO-SENSITIVE-DATA
+    criticality: P1
+    tags:
+      - confidentiality
+
+  - id: INV-GL-NOTIFICATION-RATE-LIMIT
+    status: ACTIVE
+    rule: >
+      Notification delivery must be rate-limited per recipient to prevent notification flooding and abuse.
+    logic: |
+      FORALL recipient: C-GL-USER.
+        P-GL-NOTIFICATION-RATE-WITHIN-LIMIT(recipient)
+    predicates:
+      - P-GL-NOTIFICATION-RATE-WITHIN-LIMIT
+    criticality: P2
+    tags:
+      - availability
+
+  - id: INV-GL-NOTIFICATION-RECIPIENT-AUTHORIZED
+    status: ACTIVE
+    rule: >
+      Notification recipients must have access to the resource that triggered the notification. Notifications must not leak information to unauthorized users.
+      logic: |
+      FORALL notification: C-GL-NOTIFICATION.
+        FORALL recipient: C-GL-USER.
+          P-GL-CAN-ACCESS-RESOURCE(recipient, notification.resource)
+    predicates:
+      - P-GL-CAN-ACCESS-RESOURCE
+    criticality: P1
+    tags:
+      - authz
+      - confidentiality
+
+  - id: INV-GL-NOTIFICATION-REQUIRES-ACCESS
+    status: ACTIVE
+    rule: >
+      Users must not receive notifications containing data from resources they cannot access. Notification delivery must not bypass authorization checks.
+    logic: |
+      FORALL notification: C-GL-NOTIFICATION.
+        FORALL user: C-GL-USER.
+          FORALL resource: Resource.
+            DELIVER(notification, user)
+            AND CONTAINS(notification.payload, resource.data)
+            IMPLIES P-GL-CAN-ACCESS-RESOURCE(user, resource)
+    predicates:
+      - P-GL-CAN-ACCESS-RESOURCE
+    criticality: P1
+    tags:
+      - authz
+      - information_disclosure
+      - notification
+      - side_channel
+
+  - id: INV-GL-NOTIFICATION-RESPECTS-PRIVACY
+    status: ACTIVE
+    rule: >
+      Notifications must respect user privacy settings. User details included in notifications must be filtered based on the recipient's authorization to view that information.
+    logic: |
+      FORALL notification: C-GL-NOTIFICATION.
+        P-GL-NOTIFICATION-PRIVACY-COMPLIANT(notification)
+    predicates:
+      - P-GL-NOTIFICATION-PRIVACY-COMPLIANT
+    criticality: P1
+    tags:
+      - confidentiality
+
+  - id: INV-GL-OUTPUT-CONTEXT-AWARE
+    status: ACTIVE
+    rule: >
+      Output encoding must be context-aware. HTML content requires HTML encoding, JavaScript requires JS encoding, and URLs require URL encoding.
+    logic: |
+      FORALL output: rendered_output.
+        P-GL-OUTPUT-ENCODING-MATCHES-CONTEXT(output)
+    predicates:
+      - P-GL-OUTPUT-ENCODING-MATCHES-CONTEXT
+    criticality: P1
+    tags:
+      - integrity
+      - data
+
+  - id: INV-GL-PARSE
+    status: ACTIVE
+    rule: >
+      Parser operations must be bounded in time and resources, use safe patterns, and fail gracefully without exposing internal state.
+    logic: |
+      FORALL parse_op: parse_operation.
+        P-GL-PARSE-WITHIN-TIMEOUT(parse_op) AND P-GL-PARSE-FAILSAFE(parse_op)
+    predicates:
+      - P-GL-PARSE-WITHIN-TIMEOUT
+      - P-GL-PARSE-FAILSAFE
+    criticality: P1
+    tags:
+      - availability
+      - integrity
+
+  - id: INV-GL-PARSE-FAILURE-SAFE
+    status: ACTIVE
+    rule: >
+      Parse timeout results in raw display, not error. Parsing failures degrade gracefully so users still get content without syntax highlighting.
+    logic: |
+      FORALL blob: C-GL-FILE.
+        P-GL-PARSE-FAILSAFE(blob)
+    predicates:
+      - P-GL-PARSE-FAILSAFE
+      - P-GL-PARSE-TIMEOUT-GRACEFUL
+    criticality: P2
+    tags:
+      - availability
+
+  - id: INV-GL-PARSE-TIME-BOUNDED
+    status: ACTIVE
+    rule: >
+      Parsing operations must complete within a timeout. Even if large content passes size checks, timeout prevents catastrophic backtracking hangs.
+    logic: |
+      FORALL parseOp: C-GL-PARSER.
+        P-GL-PARSE-WITHIN-TIMEOUT(parseOp, PARSE_TIMEOUT)
+    predicates:
+      - P-GL-PARSE-WITHIN-TIMEOUT
+    criticality: P1
+    tags:
+      - availability
+
+  - id: INV-GL-PARSER-BACKTRACK-LIMIT
+    status: ACTIVE
+    rule: >
+      Regex-based parsers must enforce backtracking limits to prevent catastrophic backtracking from crafted input causing denial of service.
+    logic: |
+      FORALL parser: C-GL-PARSER.
+        P-GL-PARSER-BACKTRACK-BOUNDED(parser)
+    predicates:
+      - P-GL-PARSER-BACKTRACK-BOUNDED
+    criticality: P1
+    tags:
+      - availability
+
+  - id: INV-GL-PARSER-DEPTH-LIMIT
+    status: ACTIVE
+    rule: >
+      Parsers processing nested structures must enforce maximum depth limits to prevent stack overflow from deeply nested input.
+    logic: |
+      FORALL parser: C-GL-PARSER.
+        P-GL-PARSER-DEPTH-BOUNDED(parser)
+    predicates:
+      - P-GL-PARSER-DEPTH-BOUNDED
+    criticality: P1
+    tags:
+      - availability
+
+  - id: INV-GL-PARSER-NO-CODE-EXEC
+    status: ACTIVE
+    rule: >
+      Parsers must not execute arbitrary code from parsed content. Code execution capabilities in parsed formats must be disabled.
+    logic: |
+      FORALL parser: C-GL-PARSER.
+        P-GL-PARSER-CODE-EXEC-DISABLED(parser)
+    predicates:
+      - P-GL-PARSER-CODE-EXEC-DISABLED
+    criticality: P0
+    tags:
+      - integrity
+
+  - id: INV-GL-PARSER-REGEX-SAFE
+    status: ACTIVE
+    rule: >
+      All regex patterns used in parsers must be validated against catastrophic backtracking before deployment.
+      logic: |
+      FORALL parser: C-GL-PARSER.
+        FORALL regex: any.
+          P-GL-REGEX-SAFE(regex)
+    predicates:
+      - P-GL-REGEX-SAFE
+    criticality: P1
+    tags:
+      - availability
+
+  - id: INV-GL-PARSER-RESOURCE-BOUND
+    status: ACTIVE
+    rule: >
+      Parser execution must be bounded in CPU time, memory usage, and output size to prevent resource exhaustion from crafted input.
+    logic: |
+      FORALL parser: C-GL-PARSER.
+        P-GL-PARSER-CPU-LIMITED(parser) AND P-GL-PARSER-MEM-LIMITED(parser)
+    predicates:
+      - P-GL-PARSER-CPU-LIMITED
+      - P-GL-PARSER-MEM-LIMITED
+    criticality: P1
+    tags:
+      - availability
+
+  - id: INV-GL-PARSER-SANDBOXED
+    status: ACTIVE
+    rule: >
+      Heavy parsing runs in isolated worker with resource limits. Parser processes have CPU and memory quotas to contain resource exhaustion.
+    logic: |
+      FORALL parser: C-GL-PARSER.
+        P-GL-PARSER-ISOLATED(parser)
+    predicates:
+      - P-GL-PARSER-ISOLATED
+      - P-GL-PARSER-CPU-LIMITED
+      - P-GL-PARSER-MEM-LIMITED
+    criticality: P2
+    tags:
+      - availability
+      - integrity
+
+  - id: INV-GL-PARSER-SIZE-LIMIT
+    status: ACTIVE
+    rule: >
+      Parser input must be size-bounded. Content exceeding the configured maximum input size must be rejected before parsing begins.
+    logic: |
+      FORALL input: parser_input.
+        P-GL-PARSER-INPUT-SIZE-BOUNDED(input)
+    predicates:
+      - P-GL-PARSER-INPUT-SIZE-BOUNDED
+    criticality: P1
+    tags:
+      - availability
+
+  - id: INV-GL-PARSER-TIMEOUT
+    status: ACTIVE
+    rule: >
+      Parser operations must enforce a timeout. Operations exceeding the configured time limit must be terminated gracefully.
+    logic: |
+      FORALL parse_op: parse_operation.
+        P-GL-PARSE-WITHIN-TIMEOUT(parse_op)
+    predicates:
+      - P-GL-PARSE-WITHIN-TIMEOUT
+    criticality: P1
+    tags:
+      - availability
+
+  - id: INV-GL-PARSER-TIMEOUT-SET
+    status: ACTIVE
+    rule: >
+      All parser instances must have an explicit timeout configured. Parsers without configured timeouts must not be deployed.
+    logic: |
+      FORALL parser: C-GL-PARSER.
+        P-GL-PARSER-TIMEOUT-CONFIGURED(parser)
+    predicates:
+      - P-GL-PARSER-TIMEOUT-CONFIGURED
+    criticality: P1
+    tags:
+      - availability
+
+  - id: INV-GL-PARSER-TYPE-SUPPORTED
+    status: ACTIVE
+    rule: >
+      Parsers must only process supported content types. Unsupported or unrecognized content types must be rejected before parsing.
+    logic: |
+      FORALL input: parser_input.
+        P-GL-CONTENT-TYPE-SUPPORTED(input.content_type)
+    predicates:
+      - P-GL-CONTENT-TYPE-SUPPORTED
+    criticality: P2
+    tags:
+      - data
+
+  - id: INV-GL-PATH
+    status: ACTIVE
+    rule: >
+      All path operations must validate paths for traversal sequences, canonicalize them, and verify they resolve within authorized boundaries.
+    logic: |
+      FORALL path: file_path.
+        P-GL-NO-DOTDOT(path) AND P-GL-PATH-CANONICALIZED(path) AND P-GL-PATH-IN-WORKSPACE(path, path.boundary)
+    predicates:
+      - P-GL-NO-DOTDOT
+      - P-GL-PATH-CANONICALIZED
+      - P-GL-PATH-IN-WORKSPACE
+    criticality: P0
+    tags:
+      - data
+      - authz
+
+  - id: INV-GL-PATH-CANONICAL
+    status: ACTIVE
+    rule: >
+      All paths must be resolved to canonical form before use in file operations. This normalizes paths to eliminate symbolic links, redundant separators, and resolved relative references.
+    logic: |
+      FORALL path: C-GL-FILE.
+        READ(path) OR UPDATE(path) OR DELETE(path) IMPLIES P-GL-PATH-CANONICALIZED(path)
+    predicates:
+      - P-GL-PATH-CANONICALIZED
+    criticality: P0
+    tags:
+      - data
+      - authz
+
+  - id: INV-GL-PATH-NO-TRAVERSAL
+    status: ACTIVE
+    rule: >
+      Path inputs must not contain traversal sequences. This is the first defense layer against path traversal attacks, rejecting obvious attempts before processing.
+    logic: |
+      FORALL pathInput: C-GL-FILE.
+        P-GL-NO-DOTDOT(pathInput.path) AND P-GL-NO-ENCODED-TRAVERSAL(pathInput.path)
+    predicates:
+      - P-GL-NO-DOTDOT
+      - P-GL-NO-ENCODED-TRAVERSAL
+    criticality: P0
+    tags:
+      - data
+      - authz
+
+  - id: INV-GL-PATH-TRAVERSAL-SEQUENCES-REJECTED
+    status: ACTIVE
+    rule: >
+      Path inputs from untrusted sources must be scanned for traversal sequences before use. This includes ../ and ..\ literal sequences, URL-encoded variants (%2e%2e%2f), and double-encoded variants. Applied specifically to archive entry paths and any path derived from external input.
+    logic: |
+      FORALL path: external_input.
+        P-GL-NO-DOTDOT(path) AND P-GL-NO-ENCODED-TRAVERSAL(path)
+    predicates:
+      - P-GL-NO-DOTDOT
+      - P-GL-NO-ENCODED-TRAVERSAL
+    criticality: P0
+    tags:
+      - data
+      - authz
+
+  - id: INV-GL-PII-ACCESS-LOGGED
+    status: ACTIVE
+    rule: >
+      Every access to a field marked as PII must produce an audit log entry recording the accessor, the field accessed, and the timestamp.
+    logic: |
+      FORALL accessor: C-GL-USER.
+        FORALL field: any.
+          P-GL-FIELD-MARKED-PII(field) IMPLIES P-GL-PII-ACCESS-LOGGED(accessor, field)
+    predicates:
+      - P-GL-PII-ACCESS-LOGGED
+    criticality: P2
+    tags:
+      - confidentiality
+      - data
+
+  - id: INV-GL-PII-FIELDS-MARKED
+    status: ACTIVE
+    rule: >
+      Fields containing personally identifiable information must be explicitly annotated and must require an authorization check before exposure.
+    logic: |
+      FORALL field: any.
+        P-GL-FIELD-MARKED-PII(field) IMPLIES P-GL-PII-ACCESS-CHECKED(field.accessor, field)
+    predicates:
+      - P-GL-FIELD-MARKED-PII
+      - P-GL-PII-ACCESS-CHECKED
+    criticality: P1
+    tags:
+      - confidentiality
+      - data
+
+  - id: INV-GL-PRIVACY-AUDIT-TRAIL
+    status: ACTIVE
+    rule: >
+      Changes to privacy settings must be recorded in an audit trail with the actor, timestamp, old value, and new value.
+    logic: |
+      FORALL change: privacy_setting_change.
+        P-GL-AUDIT-RECORDED(change)
+    predicates:
+      - P-GL-AUDIT-RECORDED
+    criticality: P2
+    tags:
+      - integrity
+
+  - id: INV-GL-PRIVACY-CONSISTENT
+    status: ACTIVE
+    rule: >
+      Privacy settings must be enforced consistently across all access paths. The same data must not be visible via one path and hidden via another.
+    logic: |
+      FORALL data: private_data.
+        FORALL path1: access_path.
+          FORALL path2: access_path.
+            P-GL-PRIVACY-ENFORCEMENT-CONSISTENT(data, path1, path2)
+    predicates:
+      - P-GL-PRIVACY-ENFORCEMENT-CONSISTENT
+    criticality: P0
+    tags:
+      - confidentiality
+      - integrity
+
+  - id: INV-GL-PRIVACY-DEFAULT-RESTRICTIVE
+    status: ACTIVE
+    rule: >
+      Privacy settings must default to the most restrictive option. New accounts and new data must not be publicly visible without explicit user action.
+    logic: |
+      FORALL setting: privacy_setting.
+        P-GL-DEFAULT-IS-RESTRICTIVE(setting)
+    predicates:
+      - P-GL-DEFAULT-IS-RESTRICTIVE
+    criticality: P1
+    tags:
+      - confidentiality
+
+  - id: INV-GL-PRIVACY-ENFORCE-ALL
+    status: ACTIVE
+    rule: >
+      Privacy settings must be enforced on all data exposure paths including API, web UI, feeds, exports, and notifications.
+    logic: |
+      FORALL exposure: data_exposure.
+        P-GL-PRIVACY-CHECKED(exposure)
+    predicates:
+      - P-GL-PRIVACY-CHECKED
+    criticality: P0
+    tags:
+      - confidentiality
+      - authz
+
+  - id: INV-GL-PRIVACY-NO-CACHE-LEAK
+    status: ACTIVE
+    rule: >
+      Cached responses must respect privacy settings. Cache keys must include privacy-relevant context to prevent serving private data from cache to unauthorized users.
+    logic: |
+      FORALL cache_entry: cached_response.
+        P-GL-CACHE-PRIVACY-AWARE(cache_entry)
+    predicates:
+      - P-GL-CACHE-PRIVACY-AWARE
+    criticality: P1
+    tags:
+      - confidentiality
+
+  - id: INV-GL-PRIVACY-OVERRIDE-VISIBLE
+    status: ACTIVE
+    rule: >
+      When a privacy setting is overridden by an admin or system policy, the override must be visible to the affected user.
+    logic: |
+      FORALL override: privacy_override.
+        P-GL-OVERRIDE-VISIBLE-TO-USER(override)
+    predicates:
+      - P-GL-OVERRIDE-VISIBLE-TO-USER
+    criticality: P2
+    tags:
+      - confidentiality
+      - integrity
+
+  - id: INV-GL-PRIVACY-SELF-MODIFY
+    status: ACTIVE
+    rule: >
+      Users can only modify their own privacy settings. Modifying another user's privacy settings requires admin privileges.
+      logic: |
+      FORALL user: C-GL-USER.
+        FORALL setting: any.
+          UPDATE(actor, setting) IMPLIES P-GL-ACCESSOR-IS-SELF(actor, user) OR P-GL-IS-ADMIN(actor)
+    predicates:
+      - P-GL-ACCESSOR-IS-SELF
+      - P-GL-IS-ADMIN
+    criticality: P0
+    tags:
+      - authz
+
+  - id: INV-GL-PRIVACY-SETTING-CONSISTENT
+    status: ACTIVE
+    rule: >
+      Privacy settings must be applied consistently between API and UI. The same setting must produce the same visibility result regardless of access method.
+    logic: |
+      FORALL setting: privacy_setting.
+        P-GL-API-UI-SAME-AUTHZ(setting.enforcement)
+    predicates:
+      - P-GL-API-UI-SAME-AUTHZ
+    criticality: P1
+    tags:
+      - confidentiality
+      - integrity
+
+  - id: INV-GL-PRIVACY-SETTING-EXISTS
+    status: ACTIVE
+    rule: >
+      Every privacy-sensitive field must have an associated privacy setting that controls its visibility. Fields without privacy controls must not be exposed.
+    logic: |
+      FORALL field: sensitive_field.
+        P-GL-PRIVACY-SETTING-DEFINED(field)
+    predicates:
+      - P-GL-PRIVACY-SETTING-DEFINED
+    criticality: P1
+    tags:
+      - confidentiality
+
+  - id: INV-GL-PROFILE-ACTIVITY-SCOPE
+    status: ACTIVE
+    rule: >
+      Profile activity feeds must only show activity from projects visible to the viewer. Private project activity must be excluded for non-members.
+    logic: |
+      FORALL activity: profile_activity.
+        P-GL-PROJECT-VISIBLE-TO(activity.project, activity.viewer)
+    predicates:
+      - P-GL-PROJECT-VISIBLE-TO
+    criticality: P1
+    tags:
+      - confidentiality
+      - authz
+
+  - id: INV-GL-PROFILE-AVATAR-TRUSTED
+    status: ACTIVE
+    rule: >
+      Profile avatar URLs must be validated and served through trusted sources. External URLs must be proxied or rejected to prevent SSRF and tracking.
+    logic: |
+      FORALL profile: C-GL-USER-PROFILE.
+        P-GL-AVATAR-URL-TRUSTED(profile.avatar_url)
+    predicates:
+      - P-GL-AVATAR-URL-TRUSTED
+    criticality: P2
+    tags:
+      - integrity
+      - data
+
+  - id: INV-GL-PROFILE-CONSISTENT
+    status: ACTIVE
+    rule: >
+      Profile data must be consistent across all display contexts. The same profile viewed from different pages must show the same information.
+    logic: |
+      FORALL profile: C-GL-USER-PROFILE.
+        P-GL-PROFILE-DATA-CONSISTENT(profile)
+    predicates:
+      - P-GL-PROFILE-DATA-CONSISTENT
+    criticality: P2
+    tags:
+      - integrity
+
+  - id: INV-GL-PROFILE-EMAIL-PRIVACY
+    status: ACTIVE
+    rule: >
+      Profile email visibility must respect the user's email visibility setting. Emails set to private must not be displayed to unauthorized viewers.
+    logic: |
+      FORALL profile: C-GL-USER-PROFILE.
+        FORALL viewer: C-GL-USER.
+          READ(viewer, profile.email) IMPLIES P-GL-EMAIL-VISIBLE-TO(profile.user, viewer)
+    predicates:
+      - P-GL-EMAIL-VISIBLE-TO
+    criticality: P1
+    tags:
+      - confidentiality
+
+  - id: INV-GL-PROFILE-EXISTS
+    status: ACTIVE
+    rule: >
+      Profile render operations must verify the target user profile exists before rendering. Non-existent profiles must return appropriate error responses.
+    logic: |
+      FORALL profile_request: profile_render.
+        P-GL-USER-EXISTS(profile_request.user_id)
+    predicates:
+      - P-GL-USER-EXISTS
+    criticality: P2
+    tags:
+      - data
+
+  - id: INV-GL-PROFILE-SANITIZE-HTML
+    status: ACTIVE
+    rule: >
+      User-authored profile fields (bio, website, social links) must be HTML-sanitized before rendering to prevent stored XSS.
+      logic: |
+      FORALL profile: C-GL-USER-PROFILE.
+        FORALL field: any.
+          P-GL-HTML-ENCODED(field)
+    predicates:
+      - P-GL-HTML-ENCODED
+    criticality: P0
+    tags:
+      - integrity
+      - data
+
+  - id: INV-GL-PROFILE-URL-VALIDATE
+    status: ACTIVE
+    rule: >
+      URLs in user profiles (website, social links) must be validated for format and restricted to safe schemes (http, https). JavaScript and data URIs must be rejected.
+      logic: |
+      FORALL profile: C-GL-USER-PROFILE.
+        FORALL url: any.
+          P-GL-URL-SCHEME-SAFE(url)
+    predicates:
+      - P-GL-URL-SCHEME-SAFE
+    criticality: P1
+    tags:
+      - data
+      - integrity
+
+  - id: INV-GL-PROFILE-USERNAME-RENDER
+    status: ACTIVE
+    rule: >
+      Usernames rendered in profile contexts must be HTML-encoded to prevent XSS. Display names and usernames must never be rendered as raw HTML.
+    logic: |
+      FORALL render: username_render.
+        P-GL-HTML-ENCODED(render.username)
+    predicates:
+      - P-GL-HTML-ENCODED
+    criticality: P0
+    tags:
+      - integrity
+
+  - id: INV-GL-PROJECT-ARCHIVED-READONLY
+    status: ACTIVE
+    rule: >
+      Archived projects must be read-only. Write operations (create, update, delete) on archived project resources must be rejected.
+    logic: |
+      FORALL project: C-GL-PROJECT.
+        P-GL-PROJECT-ARCHIVED(project) IMPLIES NOT CREATE(user, project.resources) AND NOT UPDATE(user, project.resources) AND NOT DELETE(user, project.resources)
+    predicates:
+      - P-GL-PROJECT-ARCHIVED
+    criticality: P2
+    tags:
+      - state
+      - integrity
+
+  - id: INV-GL-PROJECT-EXISTS
+    status: ACTIVE
+    rule: >
+      Operations referencing a project must verify the project exists and is accessible before proceeding.
+    logic: |
+      FORALL operation: project_operation.
+        P-GL-PROJECT-EXISTS-AND-ACCESSIBLE(operation.project)
+    predicates:
+      - P-GL-PROJECT-EXISTS-AND-ACCESSIBLE
+    criticality: P2
+    tags:
+      - data
+
+  - id: INV-GL-PROJECT-FORK-PERMISSION
+    status: ACTIVE
+    rule: >
+      Forking a project requires the user to have at least Reporter-level access and the project's fork setting to allow forking.
+    logic: |
+      FORALL user: C-GL-USER.
+        FORALL project: C-GL-PROJECT.
+          CREATE(user, project.fork) IMPLIES P-GL-FORK-PERMITTED(user, project)
+    predicates:
+      - P-GL-FORK-PERMITTED
+    criticality: P1
+    tags:
+      - authz
+
+  - id: INV-GL-PROJECT-MEMBER-LEVEL
+    status: ACTIVE
+    rule: >
+      Project operations must check the user's effective membership level. The effective level considers direct membership, inherited membership, and group shares.
+    logic: |
+      FORALL user: C-GL-USER.
+        FORALL project: C-GL-PROJECT.
+          ACCESS(user, project) IMPLIES P-GL-EFFECTIVE-LEVEL-CHECKED(user, project)
+    predicates:
+      - P-GL-EFFECTIVE-LEVEL-CHECKED
+    criticality: P1
+    tags:
+      - authz
+
+  - id: INV-GL-PROJECT-NAMESPACE-SCOPE
+    status: ACTIVE
+    rule: >
+      Project operations must be scoped to the project's namespace. Cross-namespace access must be explicitly authorized.
+    logic: |
+      FORALL project: C-GL-PROJECT.
+        P-GL-NAMESPACE-ISOLATED(project)
+    predicates:
+      - P-GL-NAMESPACE-ISOLATED
+    criticality: P1
+    tags:
+      - authz
+
+  - id: INV-GL-PROJECT-OWNER-ACCESS
+    status: ACTIVE
+    rule: >
+      Project owners have full access to all project resources and settings. Owner-level operations must verify Owner access level.
+    logic: |
+      FORALL operation: owner_operation.
+        FORALL user: C-GL-USER.
+          EXECUTE(user, operation) IMPLIES P-GL-IS-PROJECT-OWNER(user, operation.project)
+    predicates:
+      - P-GL-IS-PROJECT-OWNER
+    criticality: P1
+    tags:
+      - authz
+
+  - id: INV-GL-PROJECT-VISIBILITY-CONTENT
+    status: ACTIVE
+    rule: >
+      Project content visibility must match the project's visibility setting. Private project content must not be accessible to non-members.
+      logic: |
+      FORALL project: C-GL-PROJECT.
+        FORALL content: any.
+          READ(user, content) IMPLIES P-GL-PROJECT-VISIBLE-TO(project, user)
+    predicates:
+      - P-GL-PROJECT-VISIBLE-TO
+    criticality: P0
+    tags:
+      - authz
+      - confidentiality
+
+  - id: INV-GL-PROJECT-VISIBLE
+    status: ACTIVE
+    rule: >
+      Project visibility checks must be performed before any project data is returned. Internal and private projects must not be visible to unauthorized users.
+    logic: |
+      FORALL project: C-GL-PROJECT.
+        FORALL user: C-GL-USER.
+          READ(user, project) IMPLIES P-GL-PROJECT-VISIBLE-TO(project, user)
+    predicates:
+      - P-GL-PROJECT-VISIBLE-TO
+    criticality: P0
+    tags:
+      - authz
+      - confidentiality
+
+  - id: INV-GL-REGEX-NO-CATASTROPHIC-BACKTRACK
+    status: ACTIVE
+    rule: >
+      Regex patterns must be analyzed for ReDoS vulnerability during development. Patterns with exponential backtracking risk are rejected before deployment.
+    logic: |
+      FORALL regex_pattern: string.
+        P-GL-REGEX-SAFE(regex_pattern)
+    predicates:
+      - P-GL-REGEX-SAFE
+      - P-GL-REGEX-REDOS-SAFE
+    criticality: P1
+    tags:
+      - availability
+
+  - id: INV-GL-REGISTRY-RESPONSE-STRUCTURE-VALIDATED
+    status: ACTIVE
+    rule: >
+      Responses from devfile registries must be validated for correct structure before processing. This includes content-type verification, size limit enforcement, and archive format validation.
+    logic: |
+      FORALL response: registry_response.
+        P-GL-REGISTRY-RESPONSE-WELL-FORMED(response)
+    predicates:
+      - P-GL-REGISTRY-RESPONSE-WELL-FORMED
+    criticality: P1
+    tags:
+      - integrity
+      - availability
+
+  - id: INV-GL-REGISTRY-TRANSPORT-TLS-ENFORCED
+    status: ACTIVE
+    rule: >
+      All connections to devfile registries must use HTTPS with valid TLS certificates. HTTP fallback is not permitted. Certificate validation must verify the certificate chains to a trusted root CA.
+    logic: |
+      FORALL connection: registry_connection.
+        P-GL-TLS-CERTIFICATE-VALID(connection)
+    predicates:
+      - P-GL-TLS-CERTIFICATE-VALID
+    criticality: P1
+    tags:
+      - integrity
+      - confidentiality
+
+  - id: INV-GL-RENDER-ATTRIBUTE-ENCODE
+    status: ACTIVE
+    rule: >
+      Dynamic values inserted into HTML attributes must be attribute-encoded to prevent attribute injection and XSS.
+    logic: |
+      FORALL output: html_attribute.
+        P-GL-ATTRIBUTE-ENCODED(output)
+    predicates:
+      - P-GL-ATTRIBUTE-ENCODED
+    criticality: P0
+    tags:
+      - integrity
+
+  - id: INV-GL-RENDER-CONTEXT-ESCAPE
+    status: ACTIVE
+    rule: >
+      Output encoding must match the rendering context. HTML, JavaScript, CSS, and URL contexts each require their specific encoding.
+    logic: |
+      FORALL output: rendered_content.
+        P-GL-OUTPUT-ENCODING-MATCHES-CONTEXT(output)
+    predicates:
+      - P-GL-OUTPUT-ENCODING-MATCHES-CONTEXT
+    criticality: P0
+    tags:
+      - integrity
+
+  - id: INV-GL-RENDER-CONTEXT-KNOWN
+    status: ACTIVE
+    rule: >
+      The rendering context must be known before output encoding is applied. Unknown or ambiguous contexts must be treated as the most dangerous context.
+    logic: |
+      FORALL render: render_operation.
+        P-GL-RENDER-CONTEXT-IDENTIFIED(render)
+    predicates:
+      - P-GL-RENDER-CONTEXT-IDENTIFIED
+    criticality: P1
+    tags:
+      - integrity
+
+  - id: INV-GL-RENDER-NO-EVENT-HANDLERS
+    status: ACTIVE
+    rule: >
+      Rendered HTML must not contain event handler attributes (onclick, onerror, onload, etc.) from user-controlled content.
+    logic: |
+      FORALL html: rendered_html.
+        P-GL-NO-EVENT-HANDLERS(html.user_content)
+    predicates:
+      - P-GL-NO-EVENT-HANDLERS
+    criticality: P0
+    tags:
+      - integrity
+
+  - id: INV-GL-RENDER-NO-MUTATION
+    status: ACTIVE
+    rule: >
+      Rendered output must not be modified after encoding is applied. Post-encoding mutations can introduce injection vulnerabilities.
+    logic: |
+      FORALL output: encoded_output.
+        P-GL-NO-POST-ENCODE-MUTATION(output)
+    predicates:
+      - P-GL-NO-POST-ENCODE-MUTATION
+    criticality: P1
+    tags:
+      - integrity
+
+  - id: INV-GL-RENDER-NO-SCRIPT
+    status: ACTIVE
+    rule: >
+      User-controlled content must not produce executable script elements in rendered HTML output.
+    logic: |
+      FORALL html: rendered_html.
+        P-GL-NO-SCRIPT-ELEMENTS(html.user_content)
+    predicates:
+      - P-GL-NO-SCRIPT-ELEMENTS
+    criticality: P0
+    tags:
+      - integrity
+
+  - id: INV-GL-RENDER-SANITIZE-ALLOWLIST
+    status: ACTIVE
+    rule: >
+      HTML sanitization must use an allowlist approach. Only explicitly permitted tags and attributes may pass through the sanitizer.
+    logic: |
+      FORALL html: sanitized_html.
+        P-GL-SANITIZED-VIA-ALLOWLIST(html)
+    predicates:
+      - P-GL-SANITIZED-VIA-ALLOWLIST
+    criticality: P0
+    tags:
+      - integrity
+
+  - id: INV-GL-RENDER-URL-VALIDATE
+    status: ACTIVE
+    rule: >
+      URLs in rendered output must be validated for safe schemes. JavaScript, data, and vbscript URIs must be rejected.
+    logic: |
+      FORALL url: rendered_url.
+        P-GL-URL-SCHEME-SAFE(url)
+    predicates:
+      - P-GL-URL-SCHEME-SAFE
+    criticality: P0
+    tags:
+      - integrity
+
+  - id: INV-GL-REPO-BRANCH-UNIQUE
+    status: ACTIVE
+    rule: >
+      Branch names must be unique within a repository. Creating a branch with a name that already exists must be rejected.
+    logic: |
+      FORALL branch: repository_branch.
+        P-GL-BRANCH-NAME-UNIQUE(branch, branch.repository)
+    predicates:
+      - P-GL-BRANCH-NAME-UNIQUE
+    criticality: P2
+    tags:
+      - integrity
+
+  - id: INV-GL-REPO-DEFAULT-BRANCH-PROTECTED
+    status: ACTIVE
+    rule: >
+      The default branch must have protection rules that prevent force push and require code review before merge.
+    logic: |
+      FORALL repo: C-GL-REPOSITORY.
+        P-GL-DEFAULT-BRANCH-PROTECTED(repo)
+    predicates:
+      - P-GL-DEFAULT-BRANCH-PROTECTED
+    criticality: P1
+    tags:
+      - integrity
+      - authz
+
+  - id: INV-GL-REPO-FORCE-PUSH-RESTRICT
+    status: ACTIVE
+    rule: >
+      Force push must be restricted on protected branches. Only users with explicit force-push permission may force push to protected branches.
+    logic: |
+      FORALL push: force_push.
+        P-GL-FORCE-PUSH-AUTHORIZED(push.user, push.branch)
+    predicates:
+      - P-GL-FORCE-PUSH-AUTHORIZED
+    criticality: P1
+    tags:
+      - authz
+      - integrity
+
+  - id: INV-GL-REPO-PROJECT-ACCESS
+    status: ACTIVE
+    rule: >
+      Repository access must be governed by the parent project's access controls. Repository visibility must not exceed project visibility.
+    logic: |
+      FORALL repo: C-GL-REPOSITORY.
+        FORALL user: C-GL-USER.
+          ACCESS(user, repo) IMPLIES P-GL-IS-PROJECT-MEMBER(user, repo.project)
+    predicates:
+      - P-GL-IS-PROJECT-MEMBER
+    criticality: P1
+    tags:
+      - authz
+
+  - id: INV-GL-REPO-PROTECTED-PUSH
+    status: ACTIVE
+    rule: >
+      Push access to protected branches requires explicit authorization beyond general project write access.
+    logic: |
+      FORALL push: branch_push.
+        P-GL-BRANCH-PUSH-AUTHORIZED(push.user, push.branch)
+    predicates:
+      - P-GL-BRANCH-PUSH-AUTHORIZED
+    criticality: P1
+    tags:
+      - authz
+
+  - id: INV-GL-REPO-SIZE-QUOTA
+    status: ACTIVE
+    rule: >
+      Repository size must be tracked against configured quotas. Push operations that would exceed the quota must be rejected.
+    logic: |
+      FORALL repo: C-GL-REPOSITORY.
+        P-GL-REPO-WITHIN-SIZE-QUOTA(repo)
+    predicates:
+      - P-GL-REPO-WITHIN-SIZE-QUOTA
+    criticality: P2
+    tags:
+      - availability
+
+  - id: INV-GL-REPO-TAG-UNIQUE
+    status: ACTIVE
+    rule: >
+      Tag names must be unique within a repository. Creating a tag with an existing name must be rejected.
+    logic: |
+      FORALL tag: C-GL-TAG.
+        P-GL-TAG-NAME-UNIQUE(tag, tag.repository)
+    predicates:
+      - P-GL-TAG-NAME-UNIQUE
+    criticality: P2
+    tags:
+      - integrity
+
+  - id: INV-GL-REQUEST-AUTH-CONTEXT-CORRECT
+    status: ACTIVE
+    rule: >
+      Request authentication context must accurately reflect the authenticated user. Token-based and session-based auth must resolve to the same user context.
+    logic: |
+      FORALL request: C-GL-REQUEST.
+        P-GL-AUTH-CONTEXT-ACCURATE(request)
+    predicates:
+      - P-GL-AUTH-CONTEXT-ACCURATE
+    criticality: P0
+    tags:
+      - authn
+      - integrity
+
+  - id: INV-GL-REQUEST-CONTENT-TYPE-VALID
+    status: ACTIVE
+    rule: >
+      Request content-type must match the actual request body format. Mismatched content types must be rejected to prevent parser confusion attacks.
+    logic: |
+      FORALL request: C-GL-REQUEST.
+        P-GL-CONTENT-TYPE-MATCHES-BODY(request)
+    predicates:
+      - P-GL-CONTENT-TYPE-MATCHES-BODY
+    criticality: P2
+    tags:
+      - data
+
+  - id: INV-GL-REQUEST-PARSE-TIME-BOUNDED
+    status: ACTIVE
+    rule: >
+      Request body parsing must complete within a configured time limit. Slow parsing operations must be terminated to prevent resource exhaustion.
+    logic: |
+      FORALL request: C-GL-REQUEST.
+        P-GL-PARSE-WITHIN-TIMEOUT(request.parse_operation)
+    predicates:
+      - P-GL-PARSE-WITHIN-TIMEOUT
+    criticality: P1
+    tags:
+      - availability
+
+  - id: INV-GL-REQUEST-RATE-LIMIT
+    status: ACTIVE
+    rule: >
+      API endpoints must enforce rate limiting per user and per IP to prevent abuse and denial of service.
+    logic: |
+      FORALL request: C-GL-REQUEST.
+        P-GL-RATE-LIMIT-NOT-EXCEEDED(request)
+    predicates:
+      - P-GL-RATE-LIMIT-NOT-EXCEEDED
+    criticality: P1
+    tags:
+      - availability
+
+  - id: INV-GL-REQUEST-SIZE-LIMIT
+    status: ACTIVE
+    rule: >
+      Request body size must not exceed configured limits. Oversized requests must be rejected before full body processing.
+    logic: |
+      FORALL request: C-GL-REQUEST.
+        P-GL-REQUEST-SIZE-WITHIN-LIMIT(request)
+    predicates:
+      - P-GL-REQUEST-SIZE-WITHIN-LIMIT
+    criticality: P1
+    tags:
+      - availability
+
+  - id: INV-GL-REQUESTER-CONTEXT-KNOWN
+    status: ACTIVE
+    rule: >
+      The requester's identity and context must be established before processing privacy-sensitive operations.
+    logic: |
+      FORALL request: privacy_sensitive_request.
+        P-GL-REQUESTER-IDENTIFIED(request)
+    predicates:
+      - P-GL-REQUESTER-IDENTIFIED
+    criticality: P1
+    tags:
+      - authn
+
+  - id: INV-GL-SENSITIVE-DEFAULT-HIDDEN
+    status: ACTIVE
+    rule: >
+      PII fields must be excluded from default serialization. They should only appear in API responses when explicitly requested and authorized.
+    logic: |
+      FORALL field: any.
+        FORALL model: any.
+          P-GL-FIELD-MARKED-PII(field) IMPLIES P-GL-PII-NOT-IN-DEFAULT(field, model)
+    predicates:
+      - P-GL-PII-NOT-IN-DEFAULT
+    criticality: P1
+    tags:
+      - confidentiality
+      - data
+
+  - id: INV-GL-TAG-ASSET-ACCESS
+    status: ACTIVE
+    rule: >
+      Tag release assets are governed by the tag's project visibility. Assets from private projects must not be accessible to non-members.
+      logic: |
+      FORALL tag: C-GL-TAG.
+        FORALL asset: any.
+          READ(user, asset) IMPLIES P-GL-IS-PROJECT-MEMBER(user, tag.project)
+    predicates:
+      - P-GL-IS-PROJECT-MEMBER
+    criticality: P1
+    tags:
+      - authz
+
+  - id: INV-GL-TAG-COMMIT-EXISTS
+    status: ACTIVE
+    rule: >
+      Tags must reference an existing commit in the repository. Tags pointing to non-existent commits must be rejected.
+    logic: |
+      FORALL tag: C-GL-TAG.
+        P-GL-COMMIT-EXISTS(tag.commit_sha, tag.repository)
+    predicates:
+      - P-GL-COMMIT-EXISTS
+    criticality: P2
+    tags:
+      - integrity
+
+  - id: INV-GL-TAG-PROTECTED-DELETE
+    status: ACTIVE
+    rule: >
+      Protected tags must not be deletable by users without explicit protected tag deletion permissions.
+    logic: |
+      FORALL tag: C-GL-TAG.
+        P-GL-TAG-PROTECTED(tag) IMPLIES DELETE(user, tag) IMPLIES P-GL-TAG-DELETE-AUTHORIZED(user, tag)
+    predicates:
+      - P-GL-TAG-PROTECTED
+      - P-GL-TAG-DELETE-AUTHORIZED
+    criticality: P1
+    tags:
+      - authz
+
+  - id: INV-GL-TAG-RELEASE-SANITIZE
+    status: ACTIVE
+    rule: >
+      Tag release notes and descriptions must be sanitized before rendering to prevent stored XSS attacks.
+    logic: |
+      FORALL tag: C-GL-TAG.
+        P-GL-CONTENT-SANITIZED(tag.release_description)
+    predicates:
+      - P-GL-CONTENT-SANITIZED
+    criticality: P0
+    tags:
+      - integrity
+
+  - id: INV-GL-TAG-REPO-ACCESS
+    status: ACTIVE
+    rule: >
+      Tag operations require appropriate access to the parent repository. Read access for viewing, Developer+ for creating.
+    logic: |
+      FORALL tag: C-GL-TAG.
+        ACCESS(user, tag) IMPLIES P-GL-REPO-ACCESS-AUTHORIZED(user, tag.repository)
+    predicates:
+      - P-GL-REPO-ACCESS-AUTHORIZED
+    criticality: P1
+    tags:
+      - authz
+
+  - id: INV-GL-TAG-TAGGER-PRIVACY
+    status: ACTIVE
+    rule: >
+      Tag creator (tagger) identity must respect privacy settings when displayed in feeds and API responses.
+    logic: |
+      FORALL tag: C-GL-TAG.
+        P-GL-TAGGER-PRIVACY-RESPECTED(tag, tag.viewer)
+    predicates:
+      - P-GL-TAGGER-PRIVACY-RESPECTED
+    criticality: P1
+    tags:
+      - confidentiality
+
+  - id: INV-GL-TAG-UNIQUE-NAME
+    status: ACTIVE
+    rule: >
+      Tag names must be unique within a repository. Duplicate tag names must be rejected.
+    logic: |
+      FORALL tag: C-GL-TAG.
+        P-GL-TAG-NAME-UNIQUE(tag, tag.repository)
+    predicates:
+      - P-GL-TAG-NAME-UNIQUE
+    criticality: P2
+    tags:
+      - integrity
+
+  - id: INV-GL-USER-ADMIN-PRIVILEGE
+    status: ACTIVE
+    rule: >
+      Admin-level operations must verify the user has instance admin privileges. Project or group admin status is insufficient for instance admin operations.
+    logic: |
+      FORALL operation: admin_operation.
+        FORALL user: C-GL-USER.
+          EXECUTE(user, operation) IMPLIES P-GL-IS-INSTANCE-ADMIN(user)
+    predicates:
+      - P-GL-IS-INSTANCE-ADMIN
+    criticality: P0
+    tags:
+      - authz
+
+  - id: INV-GL-USER-AUTHENTICATED
+    status: ACTIVE
+    rule: >
+      Protected operations require the acting user to be authenticated with a valid session or token before the operation proceeds.
+    logic: |
+      FORALL user: C-GL-USER.
+        FORALL operation: protected_operation.
+          EXECUTE(user, operation) IMPLIES P-GL-USER-AUTHENTICATED(user)
+    predicates:
+      - P-GL-USER-AUTHENTICATED
+    criticality: P0
+    tags:
+      - authn
+
+  - id: INV-GL-USER-BLOCKED-NO-ACTION
+    status: ACTIVE
+    rule: >
+      Blocked users must not be able to perform any state-changing actions. All write operations from blocked users must be rejected.
+    logic: |
+      FORALL user: C-GL-USER.
+        P-GL-USER-BLOCKED(user) IMPLIES NOT CREATE(user, any) AND NOT UPDATE(user, any) AND NOT DELETE(user, any)
+    predicates:
+      - P-GL-USER-BLOCKED
+    criticality: P0
+    tags:
+      - authn
+      - authz
+
+  - id: INV-GL-USER-DATA-HTML-ENCODED
+    status: ACTIVE
+    rule: >
+      User-controlled data is HTML-encoded before rendering in HTML context. This is the critical protection against stored XSS.
+    logic: |
+      FORALL userData: C-GL-USER.
+        FORALL htmlContext: HTMLRenderContext.
+          render(htmlContext, userData) IMPLIES P-GL-HTML-ENCODED(userData)
+    predicates:
+      - P-GL-HTML-ENCODED
+    criticality: P0
+    tags:
+      - integrity
+      - confidentiality
+
+  - id: INV-GL-USER-DATA-SANITIZED
+    status: ACTIVE
+    rule: >
+      User-provided data must be sanitized before storage and before rendering. HTML special characters must be encoded to prevent XSS.
+    logic: |
+      FORALL input: user_input.
+        P-GL-HTML-ENCODED(input) OR P-GL-CONTENT-SANITIZED(input)
+    predicates:
+      - P-GL-HTML-ENCODED
+      - P-GL-CONTENT-SANITIZED
+    criticality: P0
+    tags:
+      - integrity
+      - data
+
+  - id: INV-GL-USER-EMAIL-CONFIRMED
+    status: ACTIVE
+    rule: >
+      Certain operations require the user's email to be confirmed. Unconfirmed users must have restricted access until email confirmation.
+    logic: |
+      FORALL user: C-GL-USER.
+        FORALL operation: email_required_operation.
+          EXECUTE(user, operation) IMPLIES P-GL-EMAIL-CONFIRMED(user)
+    predicates:
+      - P-GL-EMAIL-CONFIRMED
+    criticality: P1
+    tags:
+      - authn
+
+  - id: INV-GL-USER-EMAIL-PRIVACY
+    status: ACTIVE
+    rule: >
+      User email addresses must be governed by privacy settings. Email visibility must respect the user's configured email privacy preference.
+    logic: |
+      FORALL user: C-GL-USER.
+        FORALL accessor: C-GL-USER.
+          READ(accessor, user.email) IMPLIES P-GL-EMAIL-VISIBLE-TO(user, accessor)
+    predicates:
+      - P-GL-EMAIL-VISIBLE-TO
+    criticality: P1
+    tags:
+      - confidentiality
+
+  - id: INV-GL-USER-EXISTS
+    status: ACTIVE
+    rule: >
+      Operations referencing a user must verify the user exists and is in an active state before proceeding.
+    logic: |
+      FORALL operation: user_operation.
+        P-GL-USER-EXISTS(operation.user) AND P-GL-USER-ACTIVE(operation.user)
+    predicates:
+      - P-GL-USER-EXISTS
+      - P-GL-USER-ACTIVE
+    criticality: P2
+    tags:
+      - data
+
+  - id: INV-GL-USER-SELF-MODIFY
+    status: ACTIVE
+    rule: >
+      Users can only modify their own profile and account settings. Modifying another user's data requires admin privileges.
+    logic: |
+      FORALL user: C-GL-USER.
+        FORALL target: C-GL-USER.
+          UPDATE(user, target.profile) IMPLIES P-GL-ACCESSOR-IS-SELF(user, target) OR P-GL-IS-ADMIN(user)
+    predicates:
+      - P-GL-ACCESSOR-IS-SELF
+      - P-GL-IS-ADMIN
+    criticality: P0
+    tags:
+      - authz
+      - ownership
+
+  - id: INV-GL-USER-UNIQUE-EMAIL
+    status: ACTIVE
+    rule: >
+      Email addresses must be unique across all user accounts. Registering a duplicate email must be rejected.
+    logic: |
+      FORALL user: C-GL-USER.
+        P-GL-EMAIL-UNIQUE(user.email)
+    predicates:
+      - P-GL-EMAIL-UNIQUE
+    criticality: P1
+    tags:
+      - integrity
+      - authn
+
+  - id: INV-GL-USER-UNIQUE-USERNAME
+    status: ACTIVE
+    rule: >
+      Usernames must be unique across all user accounts. Registering a duplicate username must be rejected.
+    logic: |
+      FORALL user: C-GL-USER.
+        P-GL-USERNAME-UNIQUE(user.username)
+    predicates:
+      - P-GL-USERNAME-UNIQUE
+    criticality: P1
+    tags:
+      - integrity
+      - authn
+
+  - id: INV-GL-USERNAME
+    status: ACTIVE
+    rule: >
+      Usernames must conform to allowed character sets, length constraints, and must be HTML-encoded when rendered to prevent injection attacks.
+    logic: |
+      FORALL user: C-GL-USER.
+        P-GL-USERNAME-VALID-CHARSET(user.username) AND P-GL-HTML-ENCODED(user.username)
+    predicates:
+      - P-GL-USERNAME-VALID-CHARSET
+      - P-GL-HTML-ENCODED
+    criticality: P1
+    tags:
+      - data
+      - integrity
+
+  - id: INV-GL-USERNAME-CHARSET
+    status: ACTIVE
+    rule: >
+      Username contains only allowed characters: alphanumeric plus underscore, period, and hyphen. This prevents HTML/script injection via usernames.
+    logic: |
+      FORALL user: C-GL-USER.
+        CREATE(user) OR UPDATE(user.username)
+        IMPLIES P-GL-USERNAME-VALID-CHARSET(user.username)
+    predicates:
+      - P-GL-USERNAME-VALID-CHARSET
+    criticality: P0
+    tags:
+      - data
+      - integrity
+
+  - id: INV-GL-USERNAME-NO-MARKUP
+    status: ACTIVE
+    rule: >
+      Usernames must not contain HTML-significant characters that could enable stored XSS when rendered in page contexts.
+    logic: |
+      FORALL user: C-GL-USER.
+        P-GL-NO-HTML-CHARS(user.username)
+    predicates:
+      - P-GL-NO-HTML-CHARS
+    criticality: P0
+    tags:
+      - data
+      - integrity
+
+  - id: INV-GL-VIEWER-REGEX-SAFE
+    status: ACTIVE
+    rule: >
+      Regex patterns used in blob viewer content processing must be safe from catastrophic backtracking.
+      logic: |
+      FORALL viewer: C-GL-BLOB-VIEWER.
+        FORALL regex: any.
+          P-GL-REGEX-SAFE(regex)
+    predicates:
+      - P-GL-REGEX-SAFE
+    criticality: P1
+    tags:
+      - availability
+
+  - id: INV-GL-VIEWER-RESOURCE-LIMIT
+    status: ACTIVE
+    rule: >
+      Blob viewer rendering must be bounded in CPU and memory usage to prevent resource exhaustion from crafted files.
+    logic: |
+      FORALL viewer: C-GL-BLOB-VIEWER.
+        P-GL-PARSER-CPU-LIMITED(viewer) AND P-GL-PARSER-MEM-LIMITED(viewer)
+    predicates:
+      - P-GL-PARSER-CPU-LIMITED
+      - P-GL-PARSER-MEM-LIMITED
+    criticality: P1
+    tags:
+      - availability
+
+  - id: INV-GL-VIEWER-SANDBOX
+    status: ACTIVE
+    rule: >
+      Blob viewer rendering must occur in a sandboxed context where rendered content cannot access the parent page or user session.
+    logic: |
+      FORALL viewer: C-GL-BLOB-VIEWER.
+        P-GL-VIEWER-SANDBOXED(viewer)
+    predicates:
+      - P-GL-VIEWER-SANDBOXED
+    criticality: P1
+    tags:
+      - integrity
+
+  - id: INV-GL-VIEWER-SANITIZE
+    status: ACTIVE
+    rule: >
+      Content rendered by blob viewers must be sanitized. HTML, SVG, and other executable formats must have dangerous elements removed.
+    logic: |
+      FORALL viewer: C-GL-BLOB-VIEWER.
+        P-GL-CONTENT-SANITIZED(viewer.output)
+    predicates:
+      - P-GL-CONTENT-SANITIZED
+    criticality: P0
+    tags:
+      - integrity
+
+  - id: INV-GL-VIEWER-SIZE-LIMIT
+    status: ACTIVE
+    rule: >
+      Blob viewer must enforce a maximum file size for rendering. Files exceeding the limit must be served as raw downloads instead.
+    logic: |
+      FORALL viewer: C-GL-BLOB-VIEWER.
+        P-GL-BLOB-SIZE-ACCEPTABLE(viewer.blob, viewer.max_render_size)
+    predicates:
+      - P-GL-BLOB-SIZE-ACCEPTABLE
+    criticality: P2
+    tags:
+      - availability
+
+  - id: INV-GL-VIEWER-TIMEOUT
+    status: ACTIVE
+    rule: >
+      Blob viewer rendering operations must enforce a timeout. Rendering that exceeds the time limit must be terminated gracefully.
+    logic: |
+      FORALL viewer: C-GL-BLOB-VIEWER.
+        P-GL-PARSE-WITHIN-TIMEOUT(viewer.render_operation)
+    predicates:
+      - P-GL-PARSE-WITHIN-TIMEOUT
+    criticality: P1
+    tags:
+      - availability
+
+  - id: INV-GL-WORKER-GRACEFUL-DEGRADATION
+    status: ACTIVE
+    rule: >
+      Background workers must degrade gracefully under load. Worker failures must not cascade to affect the main application.
+    logic: |
+      FORALL worker: C-GL-WORKER.
+        P-GL-WORKER-FAILURE-ISOLATED(worker)
+    predicates:
+      - P-GL-WORKER-FAILURE-ISOLATED
+    criticality: P2
+    tags:
+      - availability
+
+  - id: INV-GL-WORKER-RATE-LIMIT-UNDER-LOAD
+    status: ACTIVE
+    rule: >
+      Workers must implement rate limiting under high load conditions to prevent resource exhaustion and maintain system stability.
+    logic: |
+      FORALL worker: C-GL-WORKER.
+        P-GL-WORKER-RATE-LIMITED(worker)
+    predicates:
+      - P-GL-WORKER-RATE-LIMITED
+    criticality: P2
+    tags:
+      - availability
+
+  - id: INV-GL-WORKER-REQUEST-TIMEOUT-ENFORCED
+    status: ACTIVE
+    rule: >
+      Worker request processing must enforce timeouts. Long-running worker tasks must be terminated to prevent resource monopolization.
+    logic: |
+      FORALL worker: C-GL-WORKER.
+        P-GL-WORKER-TIMEOUT-SET(worker)
+    predicates:
+      - P-GL-WORKER-TIMEOUT-SET
+    criticality: P1
+    tags:
+      - availability
+
+  - id: INV-GL-WORKER-RESOURCE-BOUNDED
+    status: ACTIVE
+    rule: >
+      Workers must operate within configured resource limits (CPU, memory, file descriptors). Workers exceeding limits must be throttled or terminated.
+    logic: |
+      FORALL worker: C-GL-WORKER.
+        P-GL-WORKER-RESOURCE-WITHIN-LIMITS(worker)
+    predicates:
+      - P-GL-WORKER-RESOURCE-WITHIN-LIMITS
+    criticality: P1
+    tags:
+      - availability
+
+  - id: INV-GL-WORKSPACE-ACCESS
+    status: ACTIVE
+    rule: >
+      Workspace operations require the acting user to be the workspace owner. Only the owner can read, write, execute, stop, or delete their workspace.
+    logic: |
+      FORALL workspace: C-GL-WORKSPACE.
+        FORALL user: C-GL-USER.
+          ACCESS(user, workspace) IMPLIES P-GL-ACCESSOR-IS-SELF(user, workspace.owner)
+    predicates:
+      - P-GL-ACCESSOR-IS-SELF
+    criticality: P0
+    tags:
+      - authz
+      - ownership
+
+  - id: INV-GL-WORKSPACE-BOUNDARY
+    status: ACTIVE
+    rule: >
+      Resolved file path must be a descendant of the workspace root directory. This is the critical authorization check that prevents workspace escape.
+    logic: |
+      FORALL file: C-GL-FILE.
+        FORALL workspace: C-GL-WORKSPACE.
+          (CREATE(file) OR UPDATE(file) OR DELETE(file))
+          IMPLIES P-GL-PATH-IN-WORKSPACE(file.path, workspace.root_path)
+    predicates:
+      - P-GL-PATH-CANONICALIZED
+      - P-GL-PATH-IN-WORKSPACE
+    criticality: P0
+    tags:
+      - authz
+      - ownership
+
+  - id: INV-GL-WORKSPACE-CHROOT
+    status: ACTIVE
+    rule: >
+      Workspace operations must execute in an isolated filesystem namespace, separate from the host namespace. Even if all path checks fail, namespace isolation prevents access to host filesystem.
+    logic: |
+      FORALL workspace: C-GL-WORKSPACE.
+        P-GL-WORKSPACE-CHROOTED(workspace)
+    predicates:
+      - P-GL-WORKSPACE-CHROOTED
+      - P-GL-NAMESPACE-ISOLATED
+    criticality: P1
+    tags:
+      - integrity
+      - availability
+
+  - id: INV-GL-WORKSPACE-WRITABLE
+    status: ACTIVE
+    rule: >
+      Workspace file write operations require the workspace to be in an active state. Writes to stopped or terminated workspaces must be rejected.
+    logic: |
+      FORALL workspace: C-GL-WORKSPACE.
+        CREATE(user, workspace.files) IMPLIES P-GL-WORKSPACE-STATE-ACTIVE(workspace)
+    predicates:
+      - P-GL-WORKSPACE-STATE-ACTIVE
+    criticality: P2
+    tags:
+      - state
+
+  - id: INV-GL-WORKSPACE-WRITE-MINIMAL
+    status: ACTIVE
+    rule: >
+      Workspace process has write access only to the workspace directory. Least privilege reduces blast radius if escape occurs.
+    logic: |
+      FORALL workspace: C-GL-WORKSPACE.
+        P-GL-WORKSPACE-WRITE-MINIMAL(workspace)
+    predicates:
+      - P-GL-WORKSPACE-WRITE-MINIMAL
+      - P-GL-WRITE-ACCESS-MINIMAL
+    criticality: P1
+    tags:
+      - authz
+
+  - id: INV-GL-WS-CONFIG-TRUST
+    status: ACTIVE
+    rule: >
+      Workspace configuration sources (devfiles, registry URLs, stack identifiers) must be validated against trusted sources before use. Configuration-driven operations (registry fetches, archive extractions) must not execute with untrusted configuration values.
+    logic: |
+      FORALL workspace: C-GL-WORKSPACE.
+        P-GL-DEVFILE-SCHEMA-CONFORMS(workspace.devfile)
+        AND P-GL-YAML-NO-CUSTOM-TAGS(workspace.devfile.raw_content)
+        AND P-GL-REGISTRY-URL-ALLOWLISTED(workspace.devfile.registry_url, instance.registry_allowlist)
+    predicates:
+      - P-GL-DEVFILE-SCHEMA-CONFORMS
+      - P-GL-YAML-NO-CUSTOM-TAGS
+      - P-GL-REGISTRY-URL-ALLOWLISTED
+    criticality: P0
+    tags:
+      - integrity
+      - authz
+
+  - id: INV-GL-WS-OWNER-ONLY
+    status: ACTIVE
+    rule: >
+      Workspace management operations (stop, delete, configure) are restricted to the workspace owner. Non-owners must be denied even with project access.
+    logic: |
+      FORALL workspace: C-GL-WORKSPACE.
+        FORALL user: C-GL-USER.
+          UPDATE(user, workspace) OR DELETE(user, workspace) IMPLIES P-GL-ACCESSOR-IS-SELF(user, workspace.owner)
+    predicates:
+      - P-GL-ACCESSOR-IS-SELF
+    criticality: P0
+    tags:
+      - authz
+      - ownership
+
+  - id: INV-GL-WS-PATH-BOUNDARY
+    status: ACTIVE
+    rule: >
+      All file operations within a workspace must resolve to paths within the workspace root directory. This is the workspace-level boundary enforcement.
+      logic: |
+      FORALL workspace: C-GL-WORKSPACE.
+        FORALL file_op: any.
+          P-GL-PATH-IN-WORKSPACE(file_op.resolved_path, workspace.root_path)
+    predicates:
+      - P-GL-PATH-IN-WORKSPACE
+    criticality: P0
+    tags:
+      - authz
+      - data
+
+  - id: INV-GL-WS-PROJECT-SCOPE
+    status: ACTIVE
+    rule: >
+      Workspaces are scoped to their source project. A workspace created for project A must not access files or resources from project B.
+    logic: |
+      FORALL workspace: C-GL-WORKSPACE.
+        P-GL-NAMESPACE-ISOLATED(workspace)
+    predicates:
+      - P-GL-NAMESPACE-ISOLATED
+    criticality: P1
+    tags:
+      - authz
+
+  - id: INV-GL-WORKSPACE-CREATE-AUTHORIZED
+    status: ACTIVE
+    rule: >
+      Workspace creation must be allowed only for users with create workspace
+      authorization on the project.
+    logic: |
+      FORALL user: C-GL-USER.
+        FORALL project: C-GL-PROJECT.
+          CREATE(user, project) IMPLIES P-GL-USER-CAN-CREATE-WORKSPACE(user, project)
+    predicates:
+      - P-GL-USER-CAN-CREATE-WORKSPACE
+    criticality: P0
+    tags:
+      - authz
+
+  - id: INV-GL-WORKSPACE-AGENT-NAMESPACE-MATCH
+    status: ACTIVE
+    rule: >
+      Workspace project and selected cluster agent project must share the same
+      root namespace during workspace creation.
+    logic: |
+      FORALL project: C-GL-PROJECT.
+        FORALL agent: C-GL-AGENT.
+          CREATE(project, agent) IMPLIES P-GL-PROJECT-AGENT-SAME-ROOT-NAMESPACE(project, agent)
+    predicates:
+      - P-GL-PROJECT-AGENT-SAME-ROOT-NAMESPACE
+    criticality: P0
+    tags:
+      - authz
+      - ownership
+
+  - id: INV-GL-DEVFILE-SOURCE-BOUND-TO-REPO-REF
+    status: ACTIVE
+    rule: >
+      Devfile inputs must be resolved only from the declared project repository
+      at the provided git ref and path.
+    logic: |
+      FORALL project: C-GL-PROJECT.
+        READ(project) IMPLIES P-GL-DEVFILE-EXISTS-AT-REF-PATH(project, "devfile_ref", "devfile_path")
+    predicates:
+      - P-GL-DEVFILE-EXISTS-AT-REF-PATH
+    criticality: P0
+    tags:
+      - integrity
+      - data
+
+  - id: INV-GL-DEVFILE-SCHEMA-VERSION-ENFORCED
+    status: ACTIVE
+    rule: >
+      Pre-flatten validation must enforce exact devfile schema version support.
+    logic: |
+      FORALL devfile: C-GL-DEVFILE.
+        ACCESS(devfile) IMPLIES P-GL-DEVFILE-SCHEMA-EXACT(devfile, "2.2.0")
+    predicates:
+      - P-GL-DEVFILE-SCHEMA-EXACT
+    criticality: P1
+    tags:
+      - integrity
+      - data
+
+  - id: INV-GL-DEVFILE-PARENT-INHERITANCE-BLOCKED
+    status: ACTIVE
+    rule: >
+      Devfile parent inheritance must be rejected before flattening.
+    logic: |
+      FORALL devfile: C-GL-DEVFILE.
+        ACCESS(devfile) IMPLIES P-GL-DEVFILE-PARENT-ABSENT(devfile)
+    predicates:
+      - P-GL-DEVFILE-PARENT-ABSENT
+    criticality: P0
+    tags:
+      - authz
+      - integrity
+
+  - id: INV-GL-DEVFILE-FLATTEN-GATED-BY-PRECHECK
+    status: ACTIVE
+    rule: >
+      Devfile flattening must run only after pre-flatten validation succeeded.
+    logic: |
+      FORALL devfile: C-GL-DEVFILE.
+        EXECUTE(devfile) IMPLIES P-GL-DEVFILE-PRECHECK-PASSED(devfile)
+    predicates:
+      - P-GL-DEVFILE-PRECHECK-PASSED
+    criticality: P0
+    tags:
+      - integrity
+      - state
+
+  - id: INV-GL-DEVFILE-POST-FLATTEN-CONSTRAINTS-ENFORCED
+    status: ACTIVE
+    rule: >
+      Flattened devfile output must pass post-flatten constraints before use in
+      workspace provisioning.
+    logic: |
+      FORALL devfile: C-GL-DEVFILE.
+        FORALL processor: C-GL-DEVFILE-PROCESSOR.
+          EXECUTE(processor, devfile) IMPLIES
+            P-GL-DEVFILE-FLATTEN-SUCCESS(devfile, processor) AND
+            P-GL-DEVFILE-COMPONENTS-NONEMPTY(devfile) AND
+            P-GL-DEVFILE-NO-UNSUPPORTED-SECTIONS(devfile)
+    predicates:
+      - P-GL-DEVFILE-FLATTEN-SUCCESS
+      - P-GL-DEVFILE-COMPONENTS-NONEMPTY
+      - P-GL-DEVFILE-NO-UNSUPPORTED-SECTIONS
+    criticality: P0
+    tags:
+      - integrity
+      - data
+
+  - id: INV-GL-DEVFILE-RESERVED-PREFIX-BLOCKED
+    status: ACTIVE
+    rule: >
+      Flattened devfile objects must not use reserved GitLab internal prefixes.
+    logic: |
+      FORALL devfile: C-GL-DEVFILE.
+        ACCESS(devfile) IMPLIES P-GL-DEVFILE-NO-RESERVED-PREFIX(devfile, "gl-")
+    predicates:
+      - P-GL-DEVFILE-NO-RESERVED-PREFIX
+    criticality: P1
+    tags:
+      - integrity
+      - data
+
+  - id: INV-GL-WORKSPACE-PROVISION-CONFINED-ROOT
+    status: ACTIVE
+    rule: >
+      Workspace provisioning must remain confined to allowed workspace root paths.
+    logic: |
+      FORALL workspace: C-GL-WORKSPACE.
+        FORALL provisioner: C-GL-WORKSPACE-PROVISIONER.
+          CREATE(provisioner, workspace) IMPLIES P-GL-WORKSPACE-ROOT-CONFINED(workspace, provisioner)
+    predicates:
+      - P-GL-WORKSPACE-ROOT-CONFINED
+    criticality: P0
+    tags:
+      - authz
+      - integrity
+
+  - id: INV-GL-WORKSPACE-PROVISION-LEAST-PRIVILEGE
+    status: ACTIVE
+    rule: >
+      Workspace provisioner write capability must be constrained to minimal
+      required paths.
+    logic: |
+      FORALL provisioner: C-GL-WORKSPACE-PROVISIONER.
+        CREATE(provisioner) IMPLIES P-GL-WORKSPACE-WRITE-PATH-MINIMAL-PROVISIONER(provisioner)
+    predicates:
+      - P-GL-WORKSPACE-WRITE-PATH-MINIMAL-PROVISIONER
+    criticality: P1
+    tags:
+      - authz
+      - integrity
+
+  - id: INV-GL-WORKSPACE-CONFIG-BOUNDARY-ENFORCED
+    status: ACTIVE
+    rule: >
+      Untrusted workspace configuration input must satisfy source, precheck, and
+      structural constraints before it can influence provisioning behavior.
+    logic: |
+      FORALL devfile: C-GL-DEVFILE.
+        CREATE(devfile) IMPLIES
+          P-GL-DEVFILE-PARENT-ABSENT(devfile) AND
+          P-GL-DEVFILE-PRECHECK-PASSED(devfile) AND
+          P-GL-DEVFILE-NO-UNSUPPORTED-SECTIONS(devfile)
+    predicates:
+      - P-GL-DEVFILE-PARENT-ABSENT
+      - P-GL-DEVFILE-PRECHECK-PASSED
+      - P-GL-DEVFILE-NO-UNSUPPORTED-SECTIONS
+    criticality: P0
+    tags:
+      - authz
+      - integrity
+      - data
+
+  - id: INV-GL-DEVFILE-PARENT-SOURCE-ALLOWLIST
+    status: ACTIVE
+    rule: >
+      Devfile parent resolution must accept only allowlisted source types and
+      approved registry origins.
+    logic: |
+      FORALL parent: C-GL-DEVFILE-PARENT.
+        FORALL registry: C-GL-DEVFILE-REGISTRY.
+          READ(parent, registry) IMPLIES P-GL-DEVFILE-PARENT-SOURCE-ALLOWLISTED(parent, registry)
+    predicates:
+      - P-GL-DEVFILE-PARENT-SOURCE-ALLOWLISTED
+    criticality: P0
+    tags:
+      - authz
+      - integrity
+      - supply_chain
+
+  - id: INV-GL-DEVFILE-FETCH-AUTH-CONTEXT-BOUND
+    status: ACTIVE
+    rule: >
+      Devfile retrieval for workspace creation must stay bound to the initiating
+      user's project authorization context.
+    logic: |
+      FORALL user: C-GL-USER.
+        FORALL project: C-GL-PROJECT.
+          FORALL devfile: C-GL-DEVFILE.
+            CREATE(user, project, devfile) IMPLIES
+              P-GL-DEVFILE-FETCH-AUTH-CONTEXT-BOUND(user, project, devfile)
+    predicates:
+      - P-GL-DEVFILE-FETCH-AUTH-CONTEXT-BOUND
+    criticality: P0
+    tags:
+      - authz
+      - integrity
+
+  - id: INV-GL-DEVFILE-MOUNT-PATH-CONFINED
+    status: ACTIVE
+    rule: >
+      Mount paths derived from devfile content must resolve inside workspace root.
+    logic: |
+      FORALL devfile: C-GL-DEVFILE.
+        FORALL workspace: C-GL-WORKSPACE.
+          CREATE(devfile, workspace) IMPLIES P-GL-DEVFILE-MOUNT-PATHS-CONFINED(devfile, workspace)
+    predicates:
+      - P-GL-DEVFILE-MOUNT-PATHS-CONFINED
+    criticality: P0
+    tags:
+      - authz
+      - integrity
+      - filesystem
+
+  - id: INV-GL-ASSIGNEE-PROJECT-MEMBERSHIP-ENFORCED
+    status: ACTIVE
+    rule: >
+      Assignment updates must reject assignees who are not active members of the
+      target project.
+    logic: |
+      FORALL merge_request: C-GL-MERGE-REQUEST.
+        FORALL project: C-GL-PROJECT.
+          UPDATE(merge_request, project) IMPLIES
+            P-GL-ASSIGNEES-ARE-PROJECT-MEMBERS(merge_request, project)
+    predicates:
+      - P-GL-ASSIGNEES-ARE-PROJECT-MEMBERS
+    criticality: P0
+    tags:
+      - authz
+      - membership
+
+  - id: INV-GL-FEED-FIELD-DISCLOSURE-AUTHORIZED
+    status: ACTIVE
+    rule: >
+      Feed responses must include identity fields only when disclosure is
+      allowed for the requesting viewer and field classification.
+    logic: |
+      FORALL tags_feed: C-GL-TAGS-FEED.
+        READ(tags_feed) IMPLIES P-GL-FEED-FIELD-DISCLOSURE-AUTHORIZED(tags_feed)
+    predicates:
+      - P-GL-FEED-FIELD-DISCLOSURE-AUTHORIZED
+    criticality: P0
+    tags:
+      - privacy
+      - pii
+      - serialization
+
+  - id: INV-GL-HTML-OUTPUT-CONTEXT-ENCODING-ENFORCED
+    status: ACTIVE
+    rule: >
+      Any admin HTML rendering path must context-encode untrusted fields before
+      output emission.
+    logic: |
+      FORALL spam_log_entry: C-GL-SPAM-LOG-ENTRY.
+        READ(spam_log_entry) IMPLIES P-GL-HTML-OUTPUT-CONTEXT-ENCODING-ENFORCED(spam_log_entry)
+    predicates:
+      - P-GL-HTML-OUTPUT-CONTEXT-ENCODING-ENFORCED
+    criticality: P0
+    tags:
+      - xss
+      - output_encoding
+      - admin_surface
+
+  - id: INV-GL-REPO-READ-AUTHZ
+    status: ACTIVE
+    rule: >
+      Repository read operations must only occur when the caller is authorized
+      for the target repository's parent project visibility scope.
+    logic: |
+      FORALL user: C-GL-USER.
+        FORALL repo: C-GL-REPOSITORY.
+          READ(user, repo) IMPLIES P-GL-PROJECT-VISIBLE-TO(repo.project, user)
+    predicates:
+      - P-GL-PROJECT-VISIBLE-TO
+    criticality: P0
+    tags:
+      - authz
+      - confidentiality
+
+  - id: INV-GL-GIT-CLIENT-AUTHORIZED
+    status: ACTIVE
+    rule: >
+      Git clients must be authenticated and their request authenticity proof validated
+      before repository operations are accepted.
+    logic: |
+      FORALL user: C-GL-USER.
+        FORALL request: C-GL-REQUEST.
+          ACCESS(user, request) IMPLIES P-GL-REQUEST-AUTHENTICITY-PROOF-VALID(request)
+    predicates:
+      - P-GL-REQUEST-AUTHENTICITY-PROOF-VALID
+    criticality: P0
+    tags:
+      - authz
+
+  - id: INV-GL-2FA-SECRET-PENDING
+    status: ACTIVE
+    rule: >
+      Two-factor authentication secret setup must remain pending until enrollment or
+      completion state transitions are satisfied.
+    logic: |
+      FORALL user: C-GL-USER.
+        FORALL context: any.
+          ACCESS(user, context) IMPLIES P-GL-2FA-SECRET-PENDING(user, context)
+    predicates:
+      - P-GL-2FA-SECRET-PENDING
+    criticality: P1
+    tags:
+      - authn
+      - integrity
+
+  - id: INV-GL-ADMIN-ACCESS-REQUIRED
+    status: ACTIVE
+    rule: >
+      Administrative actions require elevated authorization before state changes are
+      applied.
+    logic: |
+      FORALL user: C-GL-USER.
+        FORALL context: any.
+          ACCESS(user, context) IMPLIES P-GL-ADMIN-ACCESS-REQUIRED(user, context)
+    predicates:
+      - P-GL-ADMIN-ACCESS-REQUIRED
+    criticality: P0
+    tags:
+      - authz
+      - integrity
+
+  - id: INV-GL-ARTIFACT-ACCESS-AUTHORIZED
+    status: ACTIVE
+    rule: >
+      Artifact access must be enforced by explicit authorization checks.
+    logic: |
+      FORALL user: C-GL-USER.
+        FORALL context: any.
+          ACCESS(user, context) IMPLIES P-GL-ARTIFACT-ACCESS-AUTHORIZED(user, context)
+    predicates:
+      - P-GL-ARTIFACT-ACCESS-AUTHORIZED
+    criticality: P1
+    tags:
+      - authz
+      - confidentiality
+
+  - id: INV-GL-AUDIT-LOG-WRITTEN
+    status: ACTIVE
+    rule: >
+      Security-sensitive operations must emit audit log entries before completion.
+    logic: |
+      FORALL user: C-GL-USER.
+        FORALL context: any.
+          ACCESS(user, context) IMPLIES P-GL-AUDIT-LOG-WRITTEN(user, context)
+    predicates:
+      - P-GL-AUDIT-LOG-WRITTEN
+    criticality: P1
+    tags:
+      - integrity
+      - compliance
+
+  - id: INV-GL-BRANCH-NAME-VALID
+    status: ACTIVE
+    rule: >
+      Branch names must pass validation and collision checks before branch creation
+      is accepted.
+    logic: |
+      FORALL user: C-GL-USER.
+        FORALL context: any.
+          ACCESS(user, context) IMPLIES P-GL-BRANCH-NAME-VALID(user, context)
+    predicates:
+      - P-GL-BRANCH-NAME-VALID
+    criticality: P1
+    tags:
+      - authz
+      - integrity
+
+  - id: INV-GL-CONTAINER-IMAGE-STORED
+    status: ACTIVE
+    rule: >
+      Container images are stored only after authorization and content checks succeed.
+    logic: |
+      FORALL user: C-GL-USER.
+        FORALL context: any.
+          ACCESS(user, context) IMPLIES P-GL-CONTAINER-IMAGE-STORED(user, context)
+    predicates:
+      - P-GL-CONTAINER-IMAGE-STORED
+    criticality: P0
+    tags:
+      - authz
+      - integrity
+
+  - id: INV-GL-CREDENTIAL-VERIFIED
+    status: ACTIVE
+    rule: >
+      Credential-based authentication must be verified before granting identity
+      transitions.
+    logic: |
+      FORALL user: C-GL-USER.
+        FORALL context: any.
+          ACCESS(user, context) IMPLIES P-GL-CREDENTIAL-VERIFIED(user, context)
+    predicates:
+      - P-GL-CREDENTIAL-VERIFIED
+    criticality: P0
+    tags:
+      - authn
+      - integrity
+
+  - id: INV-GL-EMAIL-VERIFICATION-SENT
+    status: ACTIVE
+    rule: >
+      Email verification flows must be initiated before email-bound account actions.
+    logic: |
+      FORALL user: C-GL-USER.
+        FORALL context: any.
+          ACCESS(user, context) IMPLIES P-GL-EMAIL-VERIFICATION-SENT(user, context)
+    predicates:
+      - P-GL-EMAIL-VERIFICATION-SENT
+    criticality: P1
+    tags:
+      - authz
+      - integrity
+
+  - id: INV-GL-ISSUE-CREATED
+    status: ACTIVE
+    rule: >
+      Issue creation must satisfy validation before persistence and visibility checks.
+    logic: |
+      FORALL user: C-GL-USER.
+        FORALL context: any.
+          ACCESS(user, context) IMPLIES P-GL-ISSUE-CREATED(user, context)
+    predicates:
+      - P-GL-ISSUE-CREATED
+    criticality: P2
+    tags:
+      - integrity
+      - data
+
+  - id: INV-GL-JOB-RUNNING
+    status: ACTIVE
+    rule: >
+      Job execution must be triggered only from validated and authorized pipeline
+      definitions.
+    logic: |
+      FORALL user: C-GL-USER.
+        FORALL context: any.
+          ACCESS(user, context) IMPLIES P-GL-JOB-RUNNING(user, context)
+    predicates:
+      - P-GL-JOB-RUNNING
+    criticality: P2
+    tags:
+      - integrity
+      - availability
+
+  - id: INV-GL-MR-APPROVE-AUTHZ
+    status: ACTIVE
+    rule: >
+      Merge request approval actions require explicit approval authorization.
+    logic: |
+      FORALL user: C-GL-USER.
+        FORALL context: any.
+          ACCESS(user, context) IMPLIES P-GL-MR-APPROVE-AUTHZ(user, context)
+    predicates:
+      - P-GL-MR-APPROVE-AUTHZ
+    criticality: P1
+    tags:
+      - authz
+      - integrity
+
+  - id: INV-GL-MR-APPROVAL-THRESHOLD
+    status: ACTIVE
+    rule: >
+      Merge request approvals must respect configured approval thresholds.
+    logic: |
+      FORALL user: C-GL-USER.
+        FORALL context: any.
+          ACCESS(user, context) IMPLIES P-GL-MR-APPROVAL-THRESHOLD(user, context)
+    predicates:
+      - P-GL-MR-APPROVAL-THRESHOLD
+    criticality: P1
+    tags:
+      - authz
+      - integrity
+
+  - id: INV-GL-NOTE-CREATED
+    status: ACTIVE
+    rule: >
+      Note creation must enforce visibility and authorization constraints before
+      persistence.
+    logic: |
+      FORALL user: C-GL-USER.
+        FORALL context: any.
+          ACCESS(user, context) IMPLIES P-GL-NOTE-CREATED(user, context)
+    predicates:
+      - P-GL-NOTE-CREATED
+    criticality: P2
+    tags:
+      - confidentiality
+      - integrity
+
+  - id: INV-GL-PACKAGE-METADATA-VALID
+    status: ACTIVE
+    rule: >
+      Package metadata must be validated before storage or publication.
+    logic: |
+      FORALL user: C-GL-USER.
+        FORALL context: any.
+          ACCESS(user, context) IMPLIES P-GL-PACKAGE-METADATA-VALID(user, context)
+    predicates:
+      - P-GL-PACKAGE-METADATA-VALID
+    criticality: P1
+    tags:
+      - authz
+      - integrity
+
+  - id: INV-GL-PACKAGE-PUBLISHED
+    status: ACTIVE
+    rule: >
+      Package publication must occur only after validation and authorization.
+    logic: |
+      FORALL user: C-GL-USER.
+        FORALL context: any.
+          ACCESS(user, context) IMPLIES P-GL-PACKAGE-PUBLISHED(user, context)
+    predicates:
+      - P-GL-PACKAGE-PUBLISHED
+    criticality: P1
+    tags:
+      - integrity
+      - availability
+
+  - id: INV-GL-PASSWORD-RESET-TOKEN-ISSUED
+    status: ACTIVE
+    rule: >
+      Password reset tokens must be tightly scoped and short-lived.
+    logic: |
+      FORALL user: C-GL-USER.
+        FORALL context: any.
+          ACCESS(user, context) IMPLIES P-GL-PASSWORD-RESET-TOKEN-ISSUED(user, context)
+    predicates:
+      - P-GL-PASSWORD-RESET-TOKEN-ISSUED
+    criticality: P1
+    tags:
+      - authn
+      - confidentiality
+
+  - id: INV-GL-PAT-SCOPE-BOUNDED
+    status: ACTIVE
+    rule: >
+      Personal access token scope must be constrained to required permissions.
+    logic: |
+      FORALL user: C-GL-USER.
+        FORALL context: any.
+          ACCESS(user, context) IMPLIES P-GL-PAT-SCOPE-BOUNDED(user, context)
+    predicates:
+      - P-GL-PAT-SCOPE-BOUNDED
+    criticality: P1
+    tags:
+      - authn
+      - authz
+
+  - id: INV-GL-PIPELINE-CREATED
+    status: ACTIVE
+    rule: >
+      Pipeline creation must require valid configuration and authorized user action.
+    logic: |
+      FORALL user: C-GL-USER.
+        FORALL context: any.
+          ACCESS(user, context) IMPLIES P-GL-PIPELINE-CREATED(user, context)
+    predicates:
+      - P-GL-PIPELINE-CREATED
+    criticality: P1
+    tags:
+      - authz
+      - integrity
+
+  - id: INV-GL-REPO-PUSH-COMMITTED
+    status: ACTIVE
+    rule: >
+      Repository push commits are accepted only when authorization and commit integrity
+      checks pass.
+    logic: |
+      FORALL user: C-GL-USER.
+        FORALL context: any.
+          ACCESS(user, context) IMPLIES P-GL-REPO-PUSH-COMMITTED(user, context)
+    predicates:
+      - P-GL-REPO-PUSH-COMMITTED
+    criticality: P0
+    tags:
+      - authz
+      - integrity
+
+  - id: INV-GL-SESSION-NOT-ACTIVE
+    status: ACTIVE
+    rule: >
+      Session transitions should only proceed when session state is not already
+      active in contexts that require fresh initiation.
+    logic: |
+      FORALL user: C-GL-USER.
+        FORALL context: any.
+          ACCESS(user, context) IMPLIES P-GL-SESSION-NOT-ACTIVE(user, context)
+    predicates:
+      - P-GL-SESSION-NOT-ACTIVE
+    criticality: P1
+    tags:
+      - authn
+      - integrity
+
+  - id: INV-GL-SESSION-TOKEN-SECURE
+    status: ACTIVE
+    rule: >
+      Session tokens must be issued and validated with secure transport and storage
+      expectations.
+    logic: |
+      FORALL user: C-GL-USER.
+        FORALL context: any.
+          ACCESS(user, context) IMPLIES P-GL-SESSION-TOKEN-SECURE(user, context)
+    predicates:
+      - P-GL-SESSION-TOKEN-SECURE
+    criticality: P0
+    tags:
+      - authn
+      - confidentiality
+
+  - id: INV-GL-SETTINGS-APPLIED
+    status: ACTIVE
+    rule: >
+      Settings updates must only be applied after validation passes and authorization is
+      confirmed.
+    logic: |
+      FORALL user: C-GL-USER.
+        FORALL context: any.
+          ACCESS(user, context) IMPLIES P-GL-SETTINGS-APPLIED(user, context)
+    predicates:
+      - P-GL-SETTINGS-APPLIED
+    criticality: P1
+    tags:
+      - integrity
+      - authz
+
+  - id: INV-GL-SETTINGS-VALIDATED
+    status: ACTIVE
+    rule: >
+      Settings payloads must validate successfully before they are persisted.
+    logic: |
+      FORALL user: C-GL-USER.
+        FORALL context: any.
+          ACCESS(user, context) IMPLIES P-GL-SETTINGS-VALIDATED(user, context)
+    predicates:
+      - P-GL-SETTINGS-VALIDATED
+    criticality: P1
+    tags:
+      - integrity
+
+  - id: INV-GL-SPAM-LOG-ACCESS-AUTHORIZED
+    status: ACTIVE
+    rule: >
+      Access to spam logs must require explicit authorization and be restricted to
+      allowed roles.
+    logic: |
+      FORALL user: C-GL-USER.
+        FORALL context: any.
+          ACCESS(user, context) IMPLIES P-GL-SPAM-LOG-ACCESS-AUTHORIZED(user, context)
+    predicates:
+      - P-GL-SPAM-LOG-ACCESS-AUTHORIZED
+    criticality: P1
+    tags:
+      - authz
+      - confidentiality
+
+  - id: INV-GL-SSH-KEY-FORMAT-VALID
+    status: ACTIVE
+    rule: >
+      SSH keys must conform to approved format and parsing constraints before use.
+    logic: |
+      FORALL user: C-GL-USER.
+        FORALL context: any.
+          ACCESS(user, context) IMPLIES P-GL-SSH-KEY-FORMAT-VALID(user, context)
+    predicates:
+      - P-GL-SSH-KEY-FORMAT-VALID
+    criticality: P1
+    tags:
+      - authz
+      - integrity
+
+  - id: INV-GL-SSH-KEY-STORED
+    status: ACTIVE
+    rule: >
+      SSH keys are stored only after successful validation and ownership checks.
+    logic: |
+      FORALL user: C-GL-USER.
+        FORALL context: any.
+          ACCESS(user, context) IMPLIES P-GL-SSH-KEY-STORED(user, context)
+    predicates:
+      - P-GL-SSH-KEY-STORED
+    criticality: P1
+    tags:
+      - integrity
+      - authz
+
+  - id: INV-GL-USER-2FA-ENABLED
+    status: ACTIVE
+    rule: >
+      Sensitive operations must respect the user’s two-factor authentication enabled
+      state where required.
+    logic: |
+      FORALL user: C-GL-USER.
+        FORALL context: any.
+          ACCESS(user, context) IMPLIES P-GL-USER-2FA-ENABLED(user, context)
+    predicates:
+      - P-GL-USER-2FA-ENABLED
+    criticality: P1
+    tags:
+      - authn
+      - authz
+
+  - id: INV-GL-USER-BLOCKED
+    status: ACTIVE
+    rule: >
+      User blocking actions must be authorized and blocked states must be enforced.
+    logic: |
+      FORALL user: C-GL-USER.
+        FORALL context: any.
+          ACCESS(user, context) IMPLIES P-GL-USER-BLOCKED(user, context)
+    predicates:
+      - P-GL-USER-BLOCKED
+    criticality: P1
+    tags:
+      - authz
+      - integrity
+
+  - id: INV-GL-USER-EMAIL-UNCONFIRMED
+    status: ACTIVE
+    rule: >
+      Unconfirmed email identities should limit sensitive operations until verification
+      completes.
+    logic: |
+      FORALL user: C-GL-USER.
+        FORALL context: any.
+          ACCESS(user, context) IMPLIES P-GL-USER-EMAIL-UNCONFIRMED(user, context)
+    predicates:
+      - P-GL-USER-EMAIL-UNCONFIRMED
+    criticality: P1
+    tags:
+      - authz
+      - confidentiality
+
+  - id: INV-GL-WEBHOOK-CONFIGURED
+    status: ACTIVE
+    rule: >
+      Webhook configuration changes must be validated and authorized before
+      activation.
+    logic: |
+      FORALL user: C-GL-USER.
+        FORALL context: any.
+          ACCESS(user, context) IMPLIES P-GL-WEBHOOK-CONFIGURED(user, context)
+    predicates:
+      - P-GL-WEBHOOK-CONFIGURED
+    criticality: P1
+    tags:
+      - authz
+      - integrity
+
+  - id: INV-GL-WEBHOOK-DELIVERED
+    status: ACTIVE
+    rule: >
+      Webhook delivery succeeds only through validated, authorized outbound request
+      paths.
+    logic: |
+      FORALL user: C-GL-USER.
+        FORALL context: any.
+          ACCESS(user, context) IMPLIES P-GL-WEBHOOK-DELIVERED(user, context)
+    predicates:
+      - P-GL-WEBHOOK-DELIVERED
+    criticality: P1
+    tags:
+      - availability
+      - integrity
+
+  - id: INV-GL-WEBHOOK-PAYLOAD-SIGNED
+    status: ACTIVE
+    rule: >
+      Webhook payloads must be signed before acceptance by consumers.
+    logic: |
+      FORALL user: C-GL-USER.
+        FORALL context: any.
+          ACCESS(user, context) IMPLIES P-GL-WEBHOOK-PAYLOAD-SIGNED(user, context)
+    predicates:
+      - P-GL-WEBHOOK-PAYLOAD-SIGNED
+    criticality: P1
+    tags:
+      - integrity
+      - authenticity
+
+  - id: INV-GL-WEBHOOK-URL-SSRF-PROTECTED
+    status: ACTIVE
+    rule: >
+      Webhook callback URLs must pass SSRF protections and egress allowlisting before
+      delivery.
+    logic: |
+      FORALL user: C-GL-USER.
+        FORALL context: any.
+          ACCESS(user, context) IMPLIES P-GL-WEBHOOK-URL-SSRF-PROTECTED(user, context)
+    predicates:
+      - P-GL-WEBHOOK-URL-SSRF-PROTECTED
+    criticality: P0
+    tags:
+      - authz
+      - network

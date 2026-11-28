@@ -1,0 +1,34 @@
+version: 1
+name: "gitlab"
+description: "GitLab CFSE world model workspace"
+root: "."
+
+defaults:
+  contracts:
+    - ".asiql/contract.yaml"
+  cfse_mode: "full"
+  strict: true
+  format: "table"
+
+layers:
+  corpus:
+    description: "GitLab CFSE corpus"
+    include:
+      - "concepts/**/*.md"
+      - "entry_points/**/*.md"
+      - "interactions/**/*.md"
+      - "flows/**/*.md"
+      - "scenarios/**/*.md"
+      - "explorations/**/*.md"
+      - "traces/**/*.md"
+      - "findings/**/*.md"
+      - "projections/**/*.md"
+      - "patches/**/*.md"
+      - "generators/**/*.yaml"
+      - "generators/**/*.yml"
+      - "invariants/**/*.yaml"
+      - "invariants/**/*.yml"
+      - "predicates/**/*.yaml"
+      - "predicates/**/*.yml"
+
+default_layers: ["corpus"]

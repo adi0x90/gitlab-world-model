@@ -1,0 +1,28 @@
+issue_type	line	excerpt
+invalid_quantifier_domain	1194	      FORALL file: C-GL-FILE CREATED_BY extraction.
+likely_unbound_variable_usage	1399	        NOT P-GL-FEED-PUBLIC(feed) IMPLIES ACCESS(user, feed) IMPLIES P-GL-FEED-TOKEN-VALID(user.token, feed)
+likely_unbound_variable_usage	1469	          P-GL-PROJECT-VISIBLE-TO(entry.project, feed.consumer)
+likely_unbound_variable_usage	1526	          P-GL-SOURCE-VISIBLE-TO(source, feed.consumer)
+likely_unbound_variable_usage	1540	        P-GL-SOURCE-VISIBLE-TO(source, feed.consumer)
+noncanonical_domain_expression	1454	        FORALL entry: feed.entries.
+noncanonical_domain_expression	1468	        FORALL entry: feed.entries.
+noncanonical_domain_expression	1496	        FORALL field: feed.fields.
+noncanonical_domain_expression	1525	        FORALL source: feed.sources.
+noncanonical_domain_expression	1581	        FORALL field: entry.user_content_fields.
+noncanonical_domain_expression	2029	        FORALL assignee: mr.assignees.
+noncanonical_domain_expression	2044	        FORALL assignee: mr.assignees.
+noncanonical_domain_expression	2159	        FORALL reviewer: mr.reviewers.
+noncanonical_domain_expression	2213	        FORALL recipient: notification.recipients.
+noncanonical_domain_expression	2356	        FORALL regex: parser.patterns.
+noncanonical_domain_expression	2625	        FORALL setting: user.privacy_settings.
+noncanonical_domain_expression	2735	        FORALL field: profile.user_authored_fields.
+noncanonical_domain_expression	2750	        FORALL url: profile.url_fields.
+noncanonical_domain_expression	2860	        FORALL content: project.content.
+noncanonical_domain_expression	3224	        FORALL asset: tag.release_assets.
+noncanonical_domain_expression	3519	        FORALL regex: viewer.patterns.
+noncanonical_domain_expression	3758	        FORALL file_op: workspace.file_operations.
+unbound_context_root	1179	        P-GL-ARCHIVE-ENTRY-WITHIN-BOUNDARY(entry, archive.extraction_root)
+unbound_context_root	1194	      FORALL file: C-GL-FILE CREATED_BY extraction.
+unbound_context_root	1195	        P-GL-PATH-IN-WORKSPACE(file.path, extraction.root)
+unbound_context_root	1335	        P-GL-REGISTRY-URL-ALLOWLISTED(devfile.registry_url, instance.registry_allowlist)
+unbound_context_root	3727	        AND P-GL-REGISTRY-URL-ALLOWLISTED(workspace.devfile.registry_url, instance.registry_allowlist)
